@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>우리집 3D 인테리어</title>
-<meta name="claude:search" content="3방 2욕실 아파트 평면도를 3D로 띄워 놓고 가구를 배치해 보는 인테리어 시뮬레이터입니다. IKEA 제품과 국내 표준 규격 가구 목록에서 골라 넣거나, 가로·깊이·높이를 직접 입력해 나만의 가구를 만들어 손가락으로 끌어 옮기고 돌릴 수 있어요. 오늘의집, 쿠팡, 네이버쇼핑, 삼익가구 등 쇼핑몰 검색 링크도 있습니다. 홈 플래너, 가구 배치도, 3D 룸 플래너와 비슷한 도구입니다.">
+<meta name="claude:search" content="3방 2욕실 아파트 평면도를 3D로 띄워 놓고 가구를 배치해 보는 인테리어 시뮬레이터입니다. 풍수 탭에서 집 구조와 가구 배치가 풍수에 맞는지 바로 확인할 수 있어요. IKEA 제품과 국내 표준 규격 가구 목록에서 골라 넣거나, 가로·깊이·높이를 직접 입력해 나만의 가구를 만들어 손가락으로 끌어 옮기고 돌릴 수 있어요. 오늘의집, 쿠팡, 네이버쇼핑, 삼익가구 등 쇼핑몰 검색 링크도 있습니다. 홈 플래너, 가구 배치도, 3D 룸 플래너와 비슷한 도구입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -47,7 +47,7 @@ header .seg{margin-left:auto}
 #grab{border:0;background:transparent;height:22px;width:100%;display:grid;place-items:center;padding:0}
 #grab::before{content:"";width:42px;height:5px;border-radius:3px;background:var(--line)}
 .tabs{display:flex;gap:4px;padding:0 10px 8px}
-.tabs button{flex:1;min-height:44px;border:0;border-radius:12px;background:transparent;font-weight:500;color:var(--mute);font-size:15px}
+.tabs button{flex:1;min-height:44px;border:0;border-radius:12px;background:transparent;font-weight:500;color:var(--mute);font-size:15px;padding:0 4px;white-space:nowrap}
 .tabs button.on{background:var(--chip);color:var(--ink)}
 .body{overflow-y:auto;padding:4px 14px 18px;height:min(46vh,460px);overscroll-behavior:contain}
 #sheet:not(.open) .body{display:none}
@@ -99,6 +99,29 @@ label input,label select{margin-top:4px;color:var(--ink)}
 .mbtns .primary{margin:0;flex:2}
 .mbtns .ghost{flex:1}
 #msg{font-size:14px;color:var(--acc);min-height:1.5em;margin-top:8px}
+.fsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.fsum div{background:var(--chip);border-radius:14px;padding:10px 12px}
+.fsum b{display:block;font-size:32px;line-height:1.1}
+.fsum span{font-size:13px;color:var(--mute)}
+.fsum .g b{color:#2f7a3e}.fsum .w b{color:#c0561f}
+.fr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;width:100%;text-align:left;padding:11px 0;border:0;border-top:1px solid var(--line);background:none;font-size:14px;line-height:1.45}
+button.fr{min-height:44px}
+.fr b{font-weight:500;font-size:14.5px}
+.fr .dd,.fr .fix{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.fr .fix{color:var(--ink)}
+.tag{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap;margin-top:1px}
+.good .tag{background:#e2efdf;color:#2b6a36}.warn .tag{background:#fbe2d2;color:#a5441a}.info .tag{background:var(--line);color:var(--ink)}
+.prac{font-style:normal;font-size:11px;font-weight:700;color:#2f6a7a;background:#dcecef;border-radius:6px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+small.sub{font-size:12px;font-weight:400;color:var(--mute)}
+details{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:500;min-height:36px}
+.tips{padding-left:18px;margin:6px 0;font-size:14px}.tips li{margin:4px 0}
+.note a{color:var(--ink)}
+#sfs{display:block;flex:1 1 100%;font-size:13px}#sfs.w{color:#c0561f}#sfs.g{color:#2f7a3e}#sfs:empty{display:none}
+#selbar .info{flex-wrap:wrap}
+#marks{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.mk{position:absolute;left:0;top:0;border:0;border-radius:999px;background:#c0561f;color:#fff;font-size:11.5px;font-weight:700;padding:3px 9px;pointer-events:auto;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.25);min-height:0}
+.mk.cen{background:#2b2520}.mk.nor{background:#fff;color:#c0561f;border:2px solid #c0561f;pointer-events:none}
 @media(min-width:900px){
  #sheet{left:auto;right:16px;bottom:16px;top:calc(env(safe-area-inset-top) + 70px);width:390px;border-radius:20px}
  #grab{display:none}
@@ -129,7 +152,7 @@ label input,label select{margin-top:4px;color:var(--ink)}
 <p id="tip" hidden><span>한 손가락으로 돌리고, 두 손가락으로 확대·이동해요. 가구는 꾹 눌러 끌면 옮겨지고, 방 이름을 누르면 그 방으로 가요.</span><button id="tipx">알겠어요</button></p>
 
 <div id="selbar" hidden>
- <div class="info"><b id="sname"></b><span id="sdim"></span></div>
+ <div class="info"><b id="sname"></b><span id="sdim"></span><small id="sfs"></small></div>
  <button class="act" data-a="rot" aria-label="90도 돌리기">↻ 90°</button>
  <button class="act" data-a="rot15" aria-label="15도 돌리기">↻ 15°</button>
  <button class="act" data-a="dup">복제</button>
@@ -142,6 +165,7 @@ label input,label select{margin-top:4px;color:var(--ink)}
  <nav class="tabs" role="tablist">
   <button data-t="cat" class="on" role="tab">가구 추가</button>
   <button data-t="make" role="tab">직접 만들기</button>
+  <button data-t="fs" role="tab">풍수</button>
   <button data-t="set" role="tab">설정</button>
  </nav>
 
@@ -174,6 +198,27 @@ label input,label select{margin-top:4px;color:var(--ink)}
   <h3>내 가구</h3>
   <p class="note" style="margin-top:0">직접 만든 가구는 여기와 ‘가구 추가 › 내 가구’에 저장돼요.</p>
   <div id="mine"></div>
+ </div>
+
+ <div class="body" id="p-fs" hidden>
+  <p class="note" style="margin-top:0">풍수는 전통 생활 지혜이자 속설이라 학파마다 기준이 조금씩 달라요. 참고로 보시고, <i class="prac">실용</i> 표시는 채광·환기·동선처럼 실제로도 도움이 되는 항목이에요.</p>
+  <label>거실 창(도면 아래쪽)이 향하는 방향<select id="fs-face"></select></label>
+  <p class="note" style="margin-top:4px">방위가 바뀌면 동·서사택과 침대 머리 방향 판단이 달라져요. 실제 집의 향으로 골라 주세요.</p>
+  <div class="fsum" id="fs-sum"></div>
+  <h3>집 구조</h3><div id="fs-plan"></div>
+  <h3>가구 배치 <small class="sub">옮길 때마다 바로 다시 확인해요 · 누르면 그 가구로 이동</small></h3><div id="fs-items"></div>
+  <button class="primary" id="fs-apply">풍수 추천 배치 적용하기</button>
+  <p class="note" id="fs-msg">침대 머리는 동쪽 벽에 붙이고 문과 대각선, 소파는 벽을 등지게, 책상은 문이 보이게, 현관에는 식물을 둔 배치예요. 지금 배치를 바꾸지만 되돌리기(↶)로 취소할 수 있어요.</p>
+  <details><summary>풍수 인테리어 기본 원칙</summary><ul class="tips">
+   <li>현관은 밝고 깨끗하게. 신발은 신발장에 넣고, 거울은 정면이 아닌 옆벽에.</li>
+   <li>침대는 머리를 벽에 붙이고, 문과 일직선(관 자리)은 피하기. 머리는 동쪽·남쪽, 북쪽은 피하기.</li>
+   <li>침실에는 침대를 비추는 거울, 큰 화분, 켜진 화면을 두지 않기.</li>
+   <li>소파는 등을 벽에 기대고, 거실 가운데는 비워 두기.</li>
+   <li>책상은 앉았을 때 문이 보이게. 문을 등지는 자리는 피하기.</li>
+   <li>가스레인지(불)와 개수대(물)는 바짝 붙이지 않기. 사이에 나무 도마.</li>
+   <li>욕실 문은 늘 닫고 환기 잘 하기. 집 안에 고장 난 물건 두지 않기.</li>
+  </ul></details>
+  <p class="note">참고한 자료: <a href="https://ohou.se/advices/4280" target="_blank" rel="noopener">오늘의집 현관 풍수 팁</a> · <a href="https://magazine.hankyung.com/money/article/202101203783c" target="_blank" rel="noopener">한경 머니 풍수 인테리어</a> · <a href="https://news.mtn.co.kr/news-detail/2018092111024259176" target="_blank" rel="noopener">MTN 풍수 인테리어</a> · <a href="https://www.homesandgardens.com/interior-design/bedrooms/feng-shui-bed-placement" target="_blank" rel="noopener">Homes &amp; Gardens 침대 배치</a></p>
  </div>
 
  <div class="body" id="p-set" hidden>
@@ -243,7 +288,7 @@ const BLOCKS=[[305,80,370,282,2.3,'#e7e0d5'],[37,282,180,340,2.3,'#e7e0d5'],[565
 
 /* ---------- 가구 목록 ---------- */
 const CATN={all:'전체',bed:'침대',sofa:'소파·의자',table:'테이블',desk:'책상',store:'수납',app:'가전',etc:'기타',ikea:'IKEA',mine:'내 가구'};
-const SHAPES={box:'상자(기본)',bed:'침대',bunk:'2층 침대',sofa:'소파',lsofa:'L자 소파',chair:'의자',table:'테이블',round:'원형 테이블',desk:'책상',wardrobe:'옷장·장·신발장',drawer:'서랍장·TV장',shelf:'오픈 선반·책장',hanger:'행거',tv:'TV',fridge:'냉장고·에어컨',washer:'세탁기·건조기',rug:'러그·매트',plant:'화분',lamp:'조명'};
+const SHAPES={box:'상자(기본)',bed:'침대',bunk:'2층 침대',sofa:'소파',lsofa:'L자 소파',chair:'의자',table:'테이블',round:'원형 테이블',desk:'책상',wardrobe:'옷장·장·신발장',drawer:'서랍장·TV장',shelf:'오픈 선반·책장',hanger:'행거',tv:'TV',fridge:'냉장고·에어컨',washer:'세탁기·건조기',rug:'러그·매트',plant:'화분',lamp:'조명',mirror:'거울'};
 const RAW=[
 ['bed','싱글 침대 (매트 100×200)','표준 규격','bed',108,210,90,'#cfb08a'],
 ['bed','슈퍼싱글 침대 (매트 110×200)','표준 규격','bed',118,210,90,'#cfb08a'],
@@ -306,7 +351,8 @@ const RAW=[
 ['etc','러그 200×300','표준 규격','rug',200,300,1,'#b7a891'],
 ['etc','대형 화분','표준 규격','plant',45,45,130,'#d7cbbb'],
 ['etc','플로어 스탠드 조명','표준 규격','lamp',40,40,160,'#efe6d6'],
-['etc','업라이트 피아노','표준 규격','box',150,60,125,'#2a2420']];
+['etc','업라이트 피아노','표준 규격','box',150,60,125,'#2a2420'],
+['etc','전신 거울','표준 규격','mirror',60,4,170,'#c8a77e']];
 const CAT=RAW.map((r,i)=>({id:'c'+i,cat:r[0],name:r[1],brand:r[2],shape:r[3],w:r[4],d:r[5],h:r[6],color:r[7]}));
 const COLORS=['#f2f0eb','#e9dfcf','#cfb08a','#b08a5e','#7f5f45','#3d3a36','#9aa79a','#8f9aa3','#c9b6a6','#d7a38a','#6f8b7a','#1c1c1e'];
 
@@ -317,16 +363,16 @@ const col=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#c8b8a0';
 const clean=o=>({id:String(o.id||uid()).slice(0,20),name:String(o.name||'가구').slice(0,40),brand:String(o.brand||'').slice(0,40),shape:SHAPES[o.shape]?o.shape:'box',w:num(o.w,5,800,100),d:num(o.d,1,800,50),h:num(o.h,1,300,80),color:col(o.color),x:num(o.x,-5,40,1),z:num(o.z,-5,40,1),r:num(o.r,-3600,3600,0),e:num(o.e,0,250,0)});
 let custom=Array.isArray(saved.custom)?saved.custom.map(c=>({...clean(c),cat:'mine',mine:1})):[];
 let items=[],sel=null,hist=[];
-let opt={tall:!!saved.tall,snap:saved.snap!==false,labels:saved.labels!==false};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({v:1,S,items,custom:custom.map(({cat,mine,...c})=>c),...opt}))}catch(e){}};
+let opt={tall:!!saved.tall,snap:saved.snap!==false,labels:saved.labels!==false,face:[0,45,90,135,180,225,270,315].includes(+saved.face)?+saved.face:180};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({v:1,S,items,custom:custom.map(({cat,mine,...c})=>c),...opt}))}catch(e){}if(typeof fsUpdate==='function')fsUpdate()};
 const byId=id=>items.find(i=>i.id===id);
 const findCat=n=>CAT.find(c=>c.name===n);
 function sample(){
  const P=(name,x,y,r,e)=>{const c=findCat(name);return clean({...c,id:uid(),x:mx(x),z:mz(y),r:r||0,e:e||0})};
- return [P('MALM 높은 침대프레임 160×200',1063,566,-90),P('MALM 6칸 서랍장',878,566,90),P('러그 160×230',672,640,90),P('KIVIK 3인용 소파',801,640,-90),P('BESTÅ TV장',525,640,90),P('65형 TV',524,640,90,38),P('LACK 커피테이블',680,640,90),P('대형 화분',822,790),
+ return [P('MALM 높은 침대프레임 160×200',1063,566,90),P('MALM 6칸 서랍장',878,630,-90),P('러그 160×230',672,640,90),P('KIVIK 3인용 소파',801,640,90),P('BESTÅ TV장',525,640,-90),P('65형 TV',524,640,-90,38),P('LACK 커피테이블',680,640,90),P('대형 화분',822,790),P('대형 화분',305,402),
  P('LISABO 식탁',690,362),P('식탁 의자',655,318),P('식탁 의자',725,318),P('식탁 의자',655,406,180),P('식탁 의자',725,406,180),
- P('슈퍼싱글 침대 (매트 110×200)',379,757,90),P('책상 1200',311,600,90),P('컴퓨터 의자',352,600,-90),
- P('PAX 옷장 100×58×236',91,552),P('슈퍼싱글 침대 (매트 110×200)',142,757,90),P('드럼 세탁기',410,126),P('건조기',480,126)];
+ P('슈퍼싱글 침대 (매트 110×200)',399,757,90),P('책상 1200',467,640,90),P('컴퓨터 의자',418,640,-90),
+ P('PAX 옷장 100×58×236',91,552),P('슈퍼싱글 침대 (매트 110×200)',176,757,90),P('드럼 세탁기',410,126),P('건조기',480,126)];
 }
 items=Array.isArray(saved.items)?saved.items.map(clean):sample();
 
@@ -406,6 +452,7 @@ const B={
  washer(g,w,d,h,c){bx(g,w,h,d,0,0,0,c);const r=Math.min(w,h)*.3;const m=cy(g,r,r,.02,0,0,0,'#3c4650',40);m.rotation.x=Math.PI/2;m.position.set(0,h*.5,d/2+.01);const m2=cy(g,r*.75,r*.75,.022,0,0,0,'#8fa3b3',40);m2.rotation.x=Math.PI/2;m2.position.set(0,h*.5,d/2+.012);bx(g,w,.08,.005,0,h-.1,d/2+.003,shade(c,-.15))},
  rug(g,w,d,h,c){const m=bx(g,w,Math.min(h,.02),d,0,0,0,c);m.castShadow=false;bx(g,w-.16,.003,d-.16,0,Math.min(h,.02),0,shade(c,.15)).castShadow=false},
  plant(g,w,d,h,c){const ph=h*.3;cy(g,w*.32,w*.25,ph,0,0,0,c);const r=w*.55,sy=(h-ph)/(2*r);const s=new THREE.Mesh(new THREE.SphereGeometry(r,20,14),mat('#5d8a57'));s.scale.set(1,Math.max(.6,sy),d/w);s.position.y=ph+r*Math.max(.6,sy);s.castShadow=true;g.add(s)},
+ mirror(g,w,d,h,c){bx(g,w,h,d,0,0,0,c);bx(g,w-.06,h-.06,.004,0,.03,d/2+.002,'#c7dde6')},
  lamp(g,w,d,h,c){cy(g,w*.35,w*.38,.03,0,0,0,'#3a3530');cy(g,.012,.012,h-.25,0,.03,0,'#3a3530');cy(g,w*.3,w*.5,.28,0,h-.28,0,c)}
 };
 const itemsG=new THREE.Group();scene.add(itemsG);const groups=new Map();
@@ -445,13 +492,13 @@ stage.addEventListener('pointerdown',e=>{ptrs.add(e.pointerId);if(e.target!==can
  if(id){select(id);const it=byId(id),p=floorAt(e);if(p){drag={id,pid:e.pointerId,ox:it.x-p.x,oz:it.z-p.z,moved:false,before:JSON.stringify(items)};controls.enabled=false}}
 },true);
 addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.pid)return;if(!drag.moved&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<5)return;const p=floorAt(e);if(!p)return;const it=byId(drag.id);if(!it)return;
- let x=p.x+drag.ox,z=p.z+drag.oz;if(opt.snap){x=Math.round(x*20)/20;z=Math.round(z*20)/20}it.x=Math.min(HW(),Math.max(0,x));it.z=Math.min(HD(),Math.max(0,z));drag.moved=true;place(groups.get(it.id),it);needs=true});
+ let x=p.x+drag.ox,z=p.z+drag.oz;if(opt.snap){x=Math.round(x*20)/20;z=Math.round(z*20)/20}it.x=Math.min(HW(),Math.max(0,x));it.z=Math.min(HD(),Math.max(0,z));drag.moved=true;place(groups.get(it.id),it);fsI=fsItems();fsSel();needs=true});
 function finishDrag(){if(drag.moved){pushHist(drag.before);save();selText()}drag=null;controls.enabled=true}
 function up(e){ptrs.delete(e.pointerId);if(drag&&e.pointerId===drag.pid){finishDrag();down=null;return}
  if(down&&!down.id&&e.type==='pointerup'&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<6&&e.target===canvas)select(null);down=null}
 addEventListener('pointerup',up);addEventListener('pointercancel',up);
 
-function select(id){sel=id;const it=id&&byId(id);$('#selbar').hidden=!it;if(it)selText();updSelBox();needs=true}
+function select(id){sel=id;const it=id&&byId(id);$('#selbar').hidden=!it;if(it)selText();if(typeof fsSel==='function'&&fsI)fsSel();updSelBox();needs=true}
 function selText(){const it=byId(sel);if(!it)return;$('#sname').textContent=it.name;$('#sdim').textContent=`${+it.w.toFixed(1)}×${+it.d.toFixed(1)}×${+it.h.toFixed(1)}cm`}
 function pushHist(s){hist.push(s);if(hist.length>80)hist.shift();$('#undo').disabled=false}
 function change(fn){const b=JSON.stringify(items);fn();pushHist(b);save()}
@@ -508,10 +555,11 @@ $('#list').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b)
 
 /* ---------- 패널 ---------- */
 const sheet=$('#sheet');
-function sheetOpen(v){sheet.classList.toggle('open',v)}
+let activeTab='cat';
+function sheetOpen(v){sheet.classList.toggle('open',v);needs=true}
 $('#grab').onclick=()=>sheetOpen(!sheet.classList.contains('open'));
 $$('.tabs button').forEach(b=>b.onclick=()=>{const same=b.classList.contains('on');if(same&&innerWidth<900){sheetOpen(!sheet.classList.contains('open'));return}
- $$('.tabs button').forEach(x=>x.classList.toggle('on',x===b));['cat','make','set'].forEach(t=>$('#p-'+t).hidden=t!==b.dataset.t);sheetOpen(true)});
+ $$('.tabs button').forEach(x=>x.classList.toggle('on',x===b));activeTab=b.dataset.t;['cat','make','fs','set'].forEach(t=>$('#p-'+t).hidden=t!==b.dataset.t);sheetOpen(true);needs=true});
 new ResizeObserver(()=>document.documentElement.style.setProperty('--sh',(innerWidth<900?sheet.offsetHeight:0)+'px')).observe(sheet);
 
 /* ---------- 설정 ---------- */
@@ -527,6 +575,97 @@ $('#s-load').onclick=()=>{let d;try{d=JSON.parse($('#s-in').value)}catch(e){msg(
 $('#s-sample').onclick=()=>{change(()=>{items=sample()});drawAll();select(null);msg('샘플 배치로 되돌렸어요. 되돌리기(↶)로 취소할 수 있어요.')};
 let clr=0;$('#s-clear').onclick=e=>{if(Date.now()-clr>3000){clr=Date.now();e.target.textContent='한 번 더 누르면 모두 치워요';setTimeout(()=>e.target.textContent='가구 모두 치우기',3000);return}clr=0;e.target.textContent='가구 모두 치우기';change(()=>{items=[]});drawAll();select(null);msg('모두 치웠어요. 되돌리기(↶)로 취소할 수 있어요.')};
 
+/* ---------- 풍수 ---------- */
+const DIRS=['북','북동','동','남동','남','남서','서','북서'],EASTG=new Set(['북','동','남동','남']);
+const FACES=[['남',180],['남동',135],['남서',225],['동',90],['서',270],['북동',45],['북서',315],['북',0]];
+const dirOf=deg=>DIRS[Math.round((((deg%360)+360)%360)/45)%8];
+const bearing=(dx,dz)=>(Math.atan2(dx,-dz)*180/Math.PI+(+opt.face+180)+720)%360;
+const DOORS=[{n:'현관문',x:252,y:282,room:'현관'},{n:'팬트리 문',x:330,y:362,room:'현관'},{n:'방문',x:242,y:520,room:'침실 3'},{n:'방문',x:460,y:520,room:'침실 2'},{n:'욕실 문',x:180,y:485,room:'욕실'},{n:'방문',x:850,y:455,room:'안방'},{n:'욕실 문',x:1010,y:420,room:'안방'},{n:'드레스룸 입구',x:1088,y:420,room:'안방'},{n:'발코니 문',x:975,y:712,room:'안방'}];
+const PIECES=(()=>{const out=[];for(const s of [...EXT,...INT]){const[x1,y1,x2,y2,ops=[]]=s,hor=y1===y2,c=hor?y1:x1,a1=Math.max(hor?x1:y1,hor?x2:y2);let cur=Math.min(hor?x1:y1,hor?x2:y2);
+ for(const[o1,o2,ty]of[...ops].sort((p,q)=>p[0]-q[0])){if(o1>cur)out.push({hor,c,a:cur,b:o1,k:'wall'});if(ty==='w')out.push({hor,c,a:o1,b:o2,k:'win'});cur=o2}if(a1>cur)out.push({hor,c,a:cur,b:a1,k:'wall'})}return out})();
+const CEN=(()=>{let A=0,X=0,Y=0;FLOORS.forEach(([x1,y1,x2,y2])=>{const a=(x2-x1)*(y2-y1);A+=a;X+=a*(x1+x2)/2;Y+=a*(y1+y2)/2});return{x:X/A,y:Y/A}})();
+const roomPx=(px,py)=>{const l=LABELS.find(l=>px>=l[1]&&px<=l[3]&&py>=l[2]&&py<=l[4]);return l?l[0]:''};
+const roomAt=(wx,wz)=>roomPx(wx/S+OX,wz/S+OY);
+function nearWall(wx,wz){const px=wx/S+OX,py=wz/S+OY;let b={d:1e9,k:''};for(const p of PIECES){const u=p.hor?px:py,v=p.hor?py:px,cu=Math.min(p.b,Math.max(p.a,u)),d=Math.hypot(cu-u,p.c-v)*S;if(d<b.d)b={d,k:p.k}}return b}
+const th=it=>-it.r*Math.PI/180;
+const toW=(it,lx,lz)=>{const t=th(it),c=Math.cos(t),s=Math.sin(t);return{x:it.x+c*lx+s*lz,z:it.z-s*lx+c*lz}};
+const toL=(it,wx,wz)=>{const t=th(it),c=Math.cos(t),s=Math.sin(t),dx=wx-it.x,dz=wz-it.z;return{x:c*dx-s*dz,z:s*dx+c*dz}};
+const R=(lvl,t,d,fix,prac,id)=>({lvl,t,d,fix,prac,id});
+
+function fsPlan(){const r=[],face=dirOf(+opt.face);
+ r.push(['남','남동','남서'].includes(face)?R('good',`거실 창이 ${face}향이에요`,'해가 잘 드는 집을 풍수에서도 으뜸으로 쳐요. 4베이로 방 세 개와 거실이 모두 같은 쪽 창을 가졌어요.','',1):face==='동'?R('info','거실 창이 동향이에요','아침 해가 잘 들어요. 오후에는 조명을 밝게 두면 좋아요.','',1):R('warn',`거실 창이 ${face}향이에요`,'풍수에서는 남쪽 빛을 가장 좋게 봐요. 북향·서향은 볕이 약하거나 오후에 뜨거워요.','밝은 색 커튼과 따뜻한 색 조명으로 거실을 환하게 해 주세요.',1));
+ const at=(x,y)=>dirOf(bearing(x-CEN.x,y-CEN.y)),g=d=>EASTG.has(d)?'동사택':'서사택';
+ const a=at(252,282),b=at(1009,566),c=at(650,111),G=[g(a),g(b),g(c)];
+ r.push(G.every(x=>x===G[0])?R('good',`현관·안방·주방이 모두 ${G[0]}이에요`,`집 중심에서 현관 ${a}, 안방 ${b}, 주방(가스레인지) ${c}. 양택삼요에서는 세 곳이 같은 무리에 있으면 좋은 집으로 봐요.`):
+  R('warn','동사택·서사택이 섞여 있어요',`집 중심에서 현관 ${a}(${G[0]}), 안방 ${b}(${G[1]}), 주방 ${c}(${G[2]}). 양택삼요에서는 세 곳이 한 무리(동사택: 북·동·남동·남 / 서사택: 북서·서·남서·북동)일 때 좋다고 봐요. 아파트는 대부분 섞여 있어서 크게 걱정할 일은 아니에요.`,`구조는 바꿀 수 없으니 자주 쓰는 침대 머리와 책상을 안방 쪽 무리(${G[1]}) 방위로 두는 식으로 보완해요.`));
+ const cr=roomPx(CEN.x,CEN.y)||'거실';
+ r.push(['욕실','안방 욕실','욕실 2'].includes(cr)?R('warn',`집 중심이 ${cr}에 있어요`,'집 한가운데에 물 쓰는 곳이 있으면 좋지 않다고 봐요.','욕실 문을 늘 닫고 환기를 잘 해 주세요.'):R('good',`집 중심이 ${cr}에 있어요`,'가족이 모이는 거실이 집 한가운데에 있어 기운이 고르게 퍼지는 구조로 봐요.'));
+ r.push(R('warn','현관문과 침실 3 방문이 일직선이에요','현관에서 들어온 기운이 복도를 지나 방으로 곧장 들이친다고 봐요. 실제로도 현관에서 방 안이 들여다보여요.','현관 중문을 달거나, 현관 끝에 파티션·키 큰 화분을 두세요. 침실 3 방문은 닫아 두는 게 좋아요.',1));
+ r.push(R('good','현관에서 거실 창이 바로 보이지 않아요','현관문과 거실 창이 일직선이면 들어온 기운이 그대로 빠져나간다고 하는데, 이 집은 현관이 옆으로 비켜 있어요.'));
+ r.push(R('good','현관 정면에 욕실이 없어요','욕실 문이 복도 옆으로 나 있어 현관에서 정면으로 보이지 않아요.','현관과 가까우니 욕실 문은 닫아 두세요.'));
+ r.push(R('good','안방이 집 안쪽 깊은 곳에 있어요','현관에서 가장 먼 곳에 안방이 있어 조용하고 안정적인 자리로 봐요. 드레스룸과 욕실이 딸려 있어요.','',1));
+ const gap=Math.round((700-680)*S*100);
+ r.push(R('warn',`가스레인지와 개수대가 약 ${gap}cm로 가까워요`,'불(가스레인지)과 물(개수대)이 바짝 붙으면 서로 부딪친다고 봐요(수화상충). 실제로도 조리대 작업 공간이 좁아요.','둘 사이에 나무 도마나 나무 소품을 두고, 그 자리를 손질 공간으로 비워 두세요.',1));
+ r.push(R('good','앞뒤로 바람이 통해요','주방 창(뒤)과 거실 창(앞)이 마주 보는 맞통풍 구조라 환기가 잘 돼요. 풍수에서 말하는 기의 흐름도 좋다고 봐요.','',1));
+ return r}
+
+function fsItems(){const r=[],mirrors=items.filter(i=>i.shape==='mirror'),door0={x:mx(252),z:mz(282)};
+ for(const it of items){const room=roomAt(it.x,it.z),w=it.w/100,d=it.d/100,nm=`${it.name}${room?` (${room})`:''}`;
+  if(it.shape==='bed'||it.shape==='bunk'){
+   const hb=toW(it,0,-d/2),nw=nearWall(hb.x,hb.z);
+   if(nw.d<.26&&nw.k==='wall')r.push(R('good',`${nm}: 머리 쪽이 벽에 붙어 있어요`,'든든한 벽을 등지고 자면 안정감이 생긴다고 봐요.','',0,it.id));
+   else if(nw.d<.26)r.push(R('warn',`${nm}: 머리가 창문 아래예요`,'창 아래는 바람과 빛이 들어 잠이 얕아진다고 봐요. 실제로도 외풍과 결로가 생기기 쉬워요.','창이 없는 벽으로 머리를 옮기거나, 두꺼운 커튼을 쳐 주세요.',1,it.id));
+   else r.push(R('warn',`${nm}: 머리 쪽이 벽에서 떨어져 있어요`,'머리 뒤가 비어 있으면 불안정하다고 봐요.','침대 머리를 벽에 붙여 주세요.',0,it.id));
+   let hit=0;for(const dr of DOORS.filter(x=>x.room===room)){const l=toL(it,mx(dr.x),mz(dr.y));if(Math.abs(l.x)<w/2+.15&&l.z>d/2){hit=1;r.push(R('warn',`${nm}: 발끝이 ${dr.n} 쪽이에요`,'누웠을 때 발이 문을 똑바로 향하는 자리를 ‘관 자리’라고 해서 피해요.','문과 대각선이 되게 옮기세요. 누워서 문이 보이되 일직선은 아닌 자리가 좋아요.',0,it.id))}
+    else if(Math.abs(l.x)<w/2+.15&&l.z<-d/2){hit=1;r.push(R('warn',`${nm}: 머리 바로 뒤에 ${dr.n}이 있어요`,'머리 뒤로 사람이 드나들면 깊이 잠들기 어렵다고 봐요.','문이 없는 벽으로 머리를 옮겨 주세요.',1,it.id))}}
+   if(!hit&&room)r.push(R('good',`${nm}: 문과 일직선이 아니에요`,'문과 대각선 자리라 드나드는 기운을 정면으로 받지 않아요.','',0,it.id));
+   const hp=toW(it,0,-1),hd=dirOf(bearing(hp.x-it.x,hp.z-it.z));
+   if(hd==='북')r.push(R('warn',`${nm}: 머리가 북쪽이에요`,'우리 풍습에서는 북쪽 머리를 돌아가신 분의 방향이라 하여 피해요.','동쪽이나 남쪽으로 머리를 두세요.',0,it.id));
+   else if(['동','남동','남'].includes(hd))r.push(R('good',`${nm}: 머리가 ${hd}쪽이에요`,'해 뜨는 동쪽, 따뜻한 남쪽 머리를 생기 있는 방향으로 봐요.','',0,it.id));
+   else r.push(R('info',`${nm}: 머리가 ${hd}쪽이에요`,'나쁘지는 않아요. 동쪽이나 남쪽이면 더 좋다고 봐요.','',0,it.id));
+   for(const m of mirrors){const l=toL(m,it.x,it.z);if(l.z>0&&l.z<4.5&&Math.abs(l.x)<w/2+.6)r.push(R('warn',`${nm}: 거울이 침대를 비춰요`,'자는 모습이 거울에 비치면 기운이 흩어진다고 봐요.','거울 방향을 돌리거나 문 안쪽·옷장 안에 두세요.',0,m.id))}
+  }
+  if(it.shape==='sofa'||it.shape==='lsofa'){const bp=toW(it,0,-d/2),nw=nearWall(bp.x,bp.z);
+   if(nw.d<.32&&nw.k==='wall')r.push(R('good',`${nm}: 등을 벽에 기대고 있어요`,'소파 등 뒤가 든든하면 집안이 안정된다고 봐요.','',0,it.id));
+   else if(nw.d<.32)r.push(R('warn',`${nm}: 등 뒤가 창문이에요`,'등 뒤가 트여 있으면 기운이 새 나간다고 봐요.','벽 쪽으로 옮기거나 소파 뒤에 낮은 장을 두세요.',0,it.id));
+   else r.push(R('warn',`${nm}: 등 뒤가 비어 있어요`,'등 뒤로 사람이 지나다니면 편히 쉬기 어렵다고 봐요.','벽에 붙이거나, 뒤에 낮은 콘솔·수납장을 두세요.',1,it.id))}
+  if(it.shape==='desk'){const P=toW(it,0,d/2+.35),fx=it.x-P.x,fz=it.z-P.z,fl=Math.hypot(fx,fz)||1;let worst=null;
+   for(const dr of DOORS.filter(x=>x.room===room)){const vx=mx(dr.x)-P.x,vz=mz(dr.y)-P.z,vl=Math.hypot(vx,vz)||1,dot=(fx*vx+fz*vz)/(fl*vl);if(worst===null||dot<worst)worst=dot}
+   if(worst!==null)r.push(worst<-.3?R('warn',`${nm}: 앉으면 문을 등져요`,'등 뒤에서 문이 열리면 집중하기 어렵다고 봐요.','문이 보이는 방향으로 책상을 돌리세요. 어렵다면 책상 위에 작은 거울을 두기도 해요.',1,it.id):R('good',`${nm}: 앉아서 문이 보여요`,'방 입구가 보이는 자리를 공부·일하기 좋은 자리로 봐요.','',1,it.id))}
+  if(it.shape==='mirror'){const l=toL(it,door0.x,door0.z);
+   if(l.z>0&&l.z<4&&Math.abs(l.x)<.8)r.push(R('warn',`${nm}: 현관문을 정면으로 비춰요`,'현관 정면 거울은 들어오는 복을 되돌려 보낸다고 봐요.','현관 옆벽으로 옮겨 주세요.',0,it.id));
+   else if(room==='현관')r.push(R('good',`${nm}: 현관 옆 거울이에요`,'현관 옆면 거울은 공간을 넓고 밝게 보이게 해요.','',0,it.id))}
+  if(it.shape==='plant'){if(room==='현관'||Math.hypot(it.x-door0.x,it.z-door0.z)<1.6)r.push(R('good',`${nm}: 현관에 식물이 있어요`,'현관 식물은 나쁜 기운을 걸러 준다고 봐요.','',0,it.id));
+   else if(/침실|안방/.test(room)&&it.h>=100)r.push(R('info',`${nm}: 침실에 큰 화분이 있어요`,'밤에는 큰 식물이 기운을 가져간다는 속설이 있어요.','작은 화분으로 바꾸거나 거실로 옮겨 보세요.',0,it.id))}
+  if(it.shape==='tv'&&/침실|안방/.test(room))r.push(R('info',`${nm}: 침실에 TV가 있어요`,'침실은 쉬는 곳이라 화면을 두지 않는 게 좋다고 봐요.','잘 때는 천이나 문 달린 장으로 가려 주세요.',1,it.id));
+ }
+ const L0=LABELS[0],area=(L0[3]-L0[1])*(L0[4]-L0[2])*S*S;let occ=0;items.forEach(i=>{if(i.shape!=='rug'&&roomAt(i.x,i.z)==='거실')occ+=i.w*i.d/1e4});const pc=Math.round(occ/area*100);
+ r.push(pc>40?R('warn',`거실 바닥을 가구가 ${pc}% 차지해요`,'거실은 비어 있어야 기운이 잘 돈다고 봐요.','큰 가구를 줄이거나 벽 쪽으로 붙여 가운데를 비워 주세요.',1):R('good',`거실에 여백이 넉넉해요 (가구 ${pc}%)`,'거실 가운데가 비어 있어 기운도 사람도 잘 다닌다고 봐요.','',1));
+ return r}
+
+const LV={good:'좋음',warn:'주의',info:'참고'};
+const row=x=>`<${x.id?'button type="button"':'div'} class="fr ${x.lvl}"${x.id?` data-id="${esc(x.id)}"`:''}><span class="tag">${LV[x.lvl]}</span><span><b>${esc(x.t)}</b>${x.prac?'<i class="prac">실용</i>':''}<span class="dd">${esc(x.d)}</span>${x.fix?`<span class="fix">이렇게 해 보세요: ${esc(x.fix)}</span>`:''}</span></${x.id?'button':'div'}>`;
+let fsI=[];
+function fsUpdate(){const P=fsPlan();fsI=fsItems();const all=[...P,...fsI],n=l=>all.filter(x=>x.lvl===l).length;
+ $('#fs-sum').innerHTML=`<div class="g"><b>${n('good')}</b><span>좋음</span></div><div class="w"><b>${n('warn')}</b><span>주의</span></div><div><b>${n('info')}</b><span>참고</span></div>`;
+ $('#fs-plan').innerHTML=P.map(row).join('');
+ const ord={warn:0,info:1,good:2};$('#fs-items').innerHTML=[...fsI].sort((a,b)=>ord[a.lvl]-ord[b.lvl]).map(row).join('')||'<p class="note">침대·소파·책상·거울·화분을 놓으면 여기서 바로 확인해 드려요.</p>';
+ fsSel();buildMarks()}
+function fsSel(){const el=$('#sfs'),mine=fsI.filter(x=>x.id===sel),w=mine.find(x=>x.lvl==='warn'),g=mine.find(x=>x.lvl==='good');const x=w||g;el.textContent=x?'풍수 '+LV[x.lvl]+' · '+x.t.replace(/^.*?: /,''):'';el.className=w?'w':'g'}
+const marksEl=document.createElement('div');marksEl.id='marks';labelsEl.after(marksEl);
+const fsOn=()=>activeTab==='fs'&&(innerWidth>=900||sheet.classList.contains('open'));
+function buildMarks(){const ids=[...new Set(fsI.filter(x=>x.lvl==='warn'&&x.id).map(x=>x.id))];marksEl.innerHTML=ids.map(id=>`<button class="mk" data-id="${esc(id)}">풍수 주의</button>`).join('')+`<span class="mk cen">집 중심</span><span class="mk nor">북</span>`;marksEl.hidden=!fsOn();needs=true}
+function placeMarks(){marksEl.hidden=!fsOn();if(marksEl.hidden)return;const r=canvas.getBoundingClientRect();
+ const put=(e,x,y,z)=>{lv.set(x,y,z).project(camera);if(lv.z>1){e.style.display='none';return}e.style.display='';e.style.transform=`translate(${(lv.x+1)/2*r.width}px,${(1-lv.y)/2*r.height}px) translate(-50%,-100%)`};
+ for(const e of marksEl.querySelectorAll('button.mk')){const it=byId(e.dataset.id);if(it)put(e,it.x,it.e/100+it.h/100+.15,it.z);else e.style.display='none'}
+ put(marksEl.querySelector('.cen'),mx(CEN.x),.1,mz(CEN.y));
+ const a=(-(+opt.face+180))*Math.PI/180,R0=Math.max(HW(),HD())/2+.9;put(marksEl.querySelector('.nor'),HW()/2+Math.sin(a)*R0,.1,HD()/2-Math.cos(a)*R0)}
+marksEl.addEventListener('click',e=>{const b=e.target.closest('button.mk');if(b)select(b.dataset.id)});
+$('#fs-items').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;const it=byId(b.dataset.id);if(!it)return;select(it.id);if(innerWidth<900)sheetOpen(false);const c=new THREE.Vector3(it.x,0,it.z);fly(c.clone().add(new THREE.Vector3(0,5.6,4.6)),c)});
+$('#fs-face').innerHTML=FACES.map(([n,v])=>`<option value="${v}">${n}${v===180?' (기본)':''}</option>`).join('');$('#fs-face').value=String(opt.face);
+$('#fs-face').onchange=e=>{opt.face=+e.target.value;save()};
+$('#fs-apply').onclick=()=>{change(()=>{items=sample()});drawAll();select(null);$('#fs-msg').textContent='풍수 추천 배치를 적용했어요. 되돌리기(↶)로 취소할 수 있어요.'};
+
 /* ---------- 시작 ---------- */
 $('#v3d').onclick=()=>home('3d');$('#vtop').onclick=()=>home('top');
 let tipSeen=false;try{tipSeen=!!localStorage.getItem(KEY+'-tip')}catch(e){}
@@ -535,12 +674,12 @@ function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSiz
 new ResizeObserver(resize).observe(stage);resize();
 new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',theme);theme();
 controls.addEventListener('change',()=>needs=true);
-buildHouse();drawAll();renderCat();renderMine();syncSet();
+buildHouse();drawAll();renderCat();renderMine();syncSet();fsUpdate();
 {const c=new THREE.Vector3(HW()/2,0,HD()/2),dist=fitDist(HW(),HD());const k=PANEL()?1.12:.92;camera.position.set(c.x,dist*.79*k,c.z+dist*.61*k);controls.target.copy(c).add(new THREE.Vector3(0,0,1.4))}
 $('#loading').remove();
 function loop(now){requestAnimationFrame(loop);
  if(tw){let k=RM.matches?1:Math.min(1,(now-tw.st)/600);const q=k<.5?2*k*k:1-((-2*k+2)**2)/2;camera.position.lerpVectors(tw.p0,tw.pos,q);controls.target.lerpVectors(tw.t0,tw.tgt,q);if(k>=1)tw=null;needs=true}
- if(controls.update()||needs){needs=false;updSelBox();renderer.render(scene,camera);placeLabels()}}
+ if(controls.update()||needs){needs=false;updSelBox();renderer.render(scene,camera);placeLabels();placeMarks()}}
 requestAnimationFrame(loop);
 }
 </script>
