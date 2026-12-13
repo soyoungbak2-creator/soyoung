@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>우리집 3D 인테리어</title>
+<meta name="claude:search" content="3방 2욕실 아파트 평면도를 3D로 띄워 놓고 가구를 배치해 보는 인테리어 시뮬레이터입니다. IKEA 제품과 국내 표준 규격 가구 목록에서 골라 넣거나, 가로·깊이·높이를 직접 입력해 나만의 가구를 만들어 손가락으로 끌어 옮기고 돌릴 수 있어요. 오늘의집, 쿠팡, 네이버쇼핑, 삼익가구 등 쇼핑몰 검색 링크도 있습니다. 홈 플래너, 가구 배치도, 3D 룸 플래너와 비슷한 도구입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5f0e8,#17140f);--panel:light-dark(#fffdf9,#221e18);--ink:light-dark(#211b14,#f3ece2);--mute:light-dark(#7a6c5c,#a99b8a);--line:light-dark(#e5dacb,#3b342b);--chip:light-dark(#f1e7da,#2e2820);--acc:#c0692f;--accink:#fff;--sh:96px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,-apple-system,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#stage{position:fixed;inset:0}
+#c{display:block;width:100%;height:100%;touch-action:none;outline:none}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;left:0;top:0;border:0;padding:2px 7px;border-radius:7px;background:rgba(255,251,244,.72);color:#3b3026;font-size:11.5px;line-height:1.25;white-space:nowrap;pointer-events:auto;box-shadow:0 1px 4px rgba(60,40,20,.15);text-align:center}
+.lb small{display:block;font-size:10.5px;color:#7d6a56}
+#labels.off{display:none}
+#loading{position:fixed;inset:0;display:grid;place-items:center;font-size:17px;color:var(--mute);pointer-events:none}
+header{position:fixed;top:0;left:0;right:0;display:flex;gap:8px;align-items:center;padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 10px) 0 calc(env(safe-area-inset-left) + 10px);pointer-events:none}
+header>*{pointer-events:auto}
+h1{margin:0;font-size:16px;font-weight:700;background:var(--panel);padding:0 14px;height:44px;display:flex;align-items:center;border-radius:14px;box-shadow:0 2px 12px rgba(40,25,10,.12);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg{display:flex;background:var(--panel);border-radius:14px;padding:3px;gap:2px;box-shadow:0 2px 12px rgba(40,25,10,.12)}
+.seg button{border:0;background:transparent;border-radius:11px;padding:0 12px;min-height:38px;font-size:14px;color:var(--mute);font-weight:500}
+.seg button.on{background:var(--ink);color:var(--bg)}
+header .seg{margin-left:auto}
+.pill{border:0;background:var(--panel);border-radius:14px;width:44px;height:44px;box-shadow:0 2px 12px rgba(40,25,10,.12);display:grid;place-items:center}
+.pill:disabled{opacity:.4}
+.pill svg{width:22px;height:22px}
+#tip{position:fixed;top:calc(env(safe-area-inset-top) + 62px);left:10px;right:10px;margin:0 auto;max-width:520px;background:var(--ink);color:var(--bg);font-size:14px;border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center}
+#tip button{flex:none;border:0;background:var(--acc);color:var(--accink);border-radius:10px;min-height:36px;padding:0 12px;font-size:14px}
+#selbar{position:fixed;left:10px;right:10px;bottom:calc(var(--sh) + 10px);background:var(--panel);border-radius:16px;box-shadow:0 4px 24px rgba(40,25,10,.2);padding:10px;display:flex;flex-wrap:wrap;gap:6px}
+#selbar .info{flex:1 1 100%;display:flex;gap:8px;align-items:baseline;padding:0 4px 2px}
+#selbar .info b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#selbar .info span{font-size:13px;color:var(--mute);white-space:nowrap;margin-left:auto}
+.act{flex:1 1 0;min-height:44px;border:0;border-radius:11px;background:var(--chip);font-size:14px;font-weight:500;padding:0 4px}
+.act.del{color:#c23b22}
+#sheet{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-radius:20px 20px 0 0;box-shadow:0 -6px 30px rgba(40,25,10,.16);padding-bottom:env(safe-area-inset-bottom);display:flex;flex-direction:column}
+#grab{border:0;background:transparent;height:22px;width:100%;display:grid;place-items:center;padding:0}
+#grab::before{content:"";width:42px;height:5px;border-radius:3px;background:var(--line)}
+.tabs{display:flex;gap:4px;padding:0 10px 8px}
+.tabs button{flex:1;min-height:44px;border:0;border-radius:12px;background:transparent;font-weight:500;color:var(--mute);font-size:15px}
+.tabs button.on{background:var(--chip);color:var(--ink)}
+.body{overflow-y:auto;padding:4px 14px 18px;height:min(46vh,460px);overscroll-behavior:contain}
+#sheet:not(.open) .body{display:none}
+h3{font-size:15px;margin:18px 0 6px}
+p{margin:0 0 8px}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+input,select,textarea{width:100%;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:11px;background:var(--bg);padding:0 12px}
+textarea{min-height:80px;padding:10px 12px;resize:vertical}
+input[type=color]{padding:2px;width:52px;flex:none}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--acc);flex:none}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 0}
+label input,label select{margin-top:4px;color:var(--ink)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0;scrollbar-width:none}
+.chips button{flex:none;border:1px solid var(--line);background:transparent;border-radius:999px;min-height:38px;padding:0 14px;font-size:14px}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}
+.card{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:13px;padding:9px}
+.fp{grid-row:span 2;width:44px;height:44px;display:grid;place-items:center;background:var(--chip);border-radius:9px}
+.fp i{display:block;border:1.5px solid rgba(0,0,0,.35);border-radius:2px}
+.card .nm{font-size:14px;font-weight:500;line-height:1.3}
+.card .mt{font-size:12px;color:var(--mute);line-height:1.3}
+.card .br{color:var(--acc);font-weight:500}
+.empty{grid-column:1/-1;color:var(--mute);font-size:14px;padding:8px 2px}
+.shops{margin-top:16px;padding:14px;border-radius:14px;background:var(--chip)}
+.shops h3{margin:0 0 4px}
+.shops p{font-size:13px;color:var(--mute)}
+#shoplinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#shoplinks a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:10px;background:var(--panel);color:var(--ink);text-decoration:none;font-size:14px;font-weight:500;border:1px solid var(--line)}
+.dims{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.swrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.sw{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);padding:0}
+.sw.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--panel) inset}
+.primary{width:100%;min-height:48px;border:0;border-radius:13px;background:var(--acc);color:var(--accink);font-weight:700;font-size:16px;margin-top:16px}
+.ghost{min-height:44px;border:1px solid var(--line);background:transparent;border-radius:11px;padding:0 14px;font-size:14px;font-weight:500}
+.row{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-top:12px}
+.row .seg{box-shadow:none;background:var(--chip)}
+.tog{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;min-height:44px;margin:6px 0 0}
+.inline{display:flex;gap:8px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#mine{margin-top:10px}
+.mi{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.mi span{flex:1}
+.mi small{color:var(--mute)}
+#modal{position:fixed;inset:0;background:rgba(20,14,8,.4);display:grid;place-items:end center;z-index:5}
+#modal .box{background:var(--panel);width:min(520px,100%);border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+#modal h2{font-size:18px;margin:0 0 4px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mbtns{display:flex;gap:8px;margin-top:16px}
+.mbtns .primary{margin:0;flex:2}
+.mbtns .ghost{flex:1}
+#msg{font-size:14px;color:var(--acc);min-height:1.5em;margin-top:8px}
+@media(min-width:900px){
+ #sheet{left:auto;right:16px;bottom:16px;top:calc(env(safe-area-inset-top) + 70px);width:390px;border-radius:20px}
+ #grab{display:none}
+ .tabs{padding-top:10px}
+ .body{height:auto;flex:1}
+ #sheet:not(.open) .body{display:block}
+ #selbar{right:422px;left:16px;bottom:16px;max-width:620px;flex-wrap:nowrap}
+ #selbar .info{flex:2 1 auto;flex-direction:column;gap:0;align-self:center}
+ #selbar .info span{margin:0}
+ #selbar .act{padding:0 12px;flex:none}
+ header{padding-right:420px}
+ #modal{place-items:center}
+ #modal .box{border-radius:20px}
+}
+@media(max-width:420px){h1{font-size:15px;padding:0 10px}.seg button{padding:0 10px}}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c" aria-label="3D 평면도. 가구를 눌러 선택하고 끌어서 옮길 수 있어요."></canvas><div id="labels"></div></div>
+<div id="loading">3D 화면을 준비하고 있어요…</div>
+
+<header>
+ <h1>우리집 3D 인테리어</h1>
+ <div class="seg" role="group" aria-label="보기 방향"><button id="v3d" class="on">3D</button><button id="vtop">위에서</button></div>
+ <button id="undo" class="pill" aria-label="되돌리기" title="되돌리기" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
+</header>
+
+<p id="tip" hidden><span>한 손가락으로 돌리고, 두 손가락으로 확대·이동해요. 가구는 꾹 눌러 끌면 옮겨지고, 방 이름을 누르면 그 방으로 가요.</span><button id="tipx">알겠어요</button></p>
+
+<div id="selbar" hidden>
+ <div class="info"><b id="sname"></b><span id="sdim"></span></div>
+ <button class="act" data-a="rot" aria-label="90도 돌리기">↻ 90°</button>
+ <button class="act" data-a="rot15" aria-label="15도 돌리기">↻ 15°</button>
+ <button class="act" data-a="dup">복제</button>
+ <button class="act" data-a="edit">크기·색</button>
+ <button class="act del" data-a="del">삭제</button>
+</div>
+
+<section id="sheet">
+ <button id="grab" aria-label="패널 펼치기·접기"></button>
+ <nav class="tabs" role="tablist">
+  <button data-t="cat" class="on" role="tab">가구 추가</button>
+  <button data-t="make" role="tab">직접 만들기</button>
+  <button data-t="set" role="tab">설정</button>
+ </nav>
+
+ <div class="body" id="p-cat">
+  <input id="q" type="search" placeholder="침대, 소파, 옷장, MALM…" aria-label="가구 검색" autocomplete="off">
+  <div class="chips" id="chips"></div>
+  <div id="list"></div>
+  <div class="shops">
+   <h3>쇼핑몰에서 실제 제품 찾기</h3>
+   <p>위 검색어로 바로 열려요. 마음에 드는 제품의 가로·깊이·높이를 ‘직접 만들기’에 넣으면 똑같은 크기로 배치돼요.</p>
+   <div id="shoplinks"></div>
+  </div>
+  <p class="note">IKEA 치수는 제품 정보 기준 참고값이고, ‘표준 규격’은 국내에서 흔한 크기예요. 사기 전에 실제 제품 페이지의 치수를 꼭 확인하세요.</p>
+ </div>
+
+ <div class="body" id="p-make" hidden>
+  <form id="mform">
+   <label>이름<input id="m-name" value="내 수납장" maxlength="40" required></label>
+   <label>모양<select id="m-shape"></select></label>
+   <div class="dims">
+    <label>가로(폭) cm<input id="m-w" type="number" inputmode="decimal" min="5" max="800" step="0.5" value="120" required></label>
+    <label>깊이 cm<input id="m-d" type="number" inputmode="decimal" min="1" max="800" step="0.5" value="45" required></label>
+    <label>높이 cm<input id="m-h" type="number" inputmode="decimal" min="1" max="300" step="0.5" value="80" required></label>
+   </div>
+   <label>색상</label>
+   <div class="swrow" id="m-sw"></div>
+   <label>브랜드·메모 (선택)<input id="m-brand" maxlength="40" placeholder="예: 삼익가구, 오늘의집에서 본 제품"></label>
+   <button class="primary" type="submit">추가하고 배치하기</button>
+  </form>
+  <h3>내 가구</h3>
+  <p class="note" style="margin-top:0">직접 만든 가구는 여기와 ‘가구 추가 › 내 가구’에 저장돼요.</p>
+  <div id="mine"></div>
+ </div>
+
+ <div class="body" id="p-set" hidden>
+  <div class="row"><span>벽 높이</span><div class="seg"><button data-wall="0">낮게 1m</button><button data-wall="1">실제 2.3m</button></div></div>
+  <label class="tog"><input type="checkbox" id="s-snap"> 5cm 단위로 맞춰 옮기기</label>
+  <label class="tog"><input type="checkbox" id="s-lab"> 방 이름·크기 보이기</label>
+
+  <h3>도면 크기 맞추기</h3>
+  <p class="note" style="margin-top:0">도면 사진에 치수가 없어서 집 크기를 추정했어요. 줄자로 잰 거실 가로 폭(소파 벽 ↔ TV 벽)을 넣으면 집 전체가 그 비율로 맞춰져요.</p>
+  <div class="inline"><input id="s-liv" type="number" inputmode="decimal" min="250" max="700" aria-label="거실 가로 폭 cm"><button class="ghost" id="s-livgo">적용</button></div>
+
+  <h3>저장·백업</h3>
+  <p class="note" style="margin-top:0">배치는 이 기기 브라우저에 자동 저장돼요. 다른 기기로 옮기거나 따로 보관하려면 백업 코드를 복사해 두세요.</p>
+  <div class="btns"><button class="ghost" id="s-copy">백업 코드 복사</button></div>
+  <textarea id="s-in" placeholder="복사해 둔 백업 코드를 여기에 붙여 넣기" aria-label="백업 코드 붙여넣기"></textarea>
+  <div class="btns"><button class="ghost" id="s-load">불러오기</button></div>
+
+  <h3>처음부터 다시</h3>
+  <div class="btns"><button class="ghost" id="s-sample">샘플 배치로 되돌리기</button><button class="ghost" id="s-clear">가구 모두 치우기</button></div>
+  <p id="msg" role="status"></p>
+ </div>
+</section>
+
+<div id="modal" hidden>
+ <form class="box" id="eform">
+  <h2>크기·색 바꾸기</h2>
+  <label>이름<input id="e-name" maxlength="40" required></label>
+  <div class="dims">
+   <label>가로 cm<input id="e-w" type="number" inputmode="decimal" min="5" max="800" step="0.5" required></label>
+   <label>깊이 cm<input id="e-d" type="number" inputmode="decimal" min="1" max="800" step="0.5" required></label>
+   <label>높이 cm<input id="e-h" type="number" inputmode="decimal" min="1" max="300" step="0.5" required></label>
+  </div>
+  <div class="two">
+   <label>바닥에서 띄우기 cm<input id="e-e" type="number" inputmode="decimal" min="0" max="250" step="1"></label>
+   <label>방향 (°)<input id="e-r" type="number" inputmode="decimal" step="1"></label>
+  </div>
+  <label>모양<select id="e-shape"></select></label>
+  <label>색상</label>
+  <div class="swrow" id="e-sw"></div>
+  <label class="tog"><input type="checkbox" id="e-keep"> ‘내 가구’에도 저장하기</label>
+  <div class="mbtns"><button type="button" class="ghost" id="e-cancel">취소</button><button class="primary" type="submit">적용</button></div>
+ </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='home3d-v1';
+const load=()=>{try{const v=localStorage.getItem(KEY);return v?JSON.parse(v):null}catch(e){return null}};
+const saved=load()||{};
+
+if(!window.THREE||!THREE.OrbitControls){$('#loading').textContent='3D 엔진을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.';throw new Error('three missing')}
+
+/* ---------- 도면 데이터 (도면 이미지 픽셀 좌표) ---------- */
+const OX=37,OY=80,PW=1131,PH=740,LIV_PX=350;
+let S=+saved.S>0.005&&+saved.S<0.03?+saved.S:0.011; // m / px
+const mx=x=>(x-OX)*S,mz=y=>(y-OY)*S,HW=()=>PW*S,HD=()=>PH*S;
+
+const FLOORS=[[180,425,500,520,'wood'],[500,245,850,820,'wood'],[565,80,850,245,'wood'],[37,520,278,820,'oak'],[278,520,500,820,'oak'],[850,420,1168,712,'oak'],[180,282,330,425,'tile'],[330,245,500,425,'oak'],[37,340,180,520,'bath'],[850,282,1045,420,'bath'],[1045,282,1168,420,'oak'],[370,80,565,245,'tile'],[850,712,1055,820,'tile'],[1055,712,1168,820,'tile'],[850,80,1168,282,'tile']];
+const LABELS=[['거실',500,425,850,820,1],['주방·식당',565,80,850,300,0],['침실 3',37,520,278,820,1],['침실 2',278,520,500,820,1],['안방',850,420,1168,712,1],['현관',180,282,330,425,0],['팬트리',330,245,500,425,0],['욕실',37,340,180,520,0],['욕실 2',850,282,1045,420,0],['드레스룸',1045,282,1168,420,0],['발코니',370,80,565,245,0],['발코니',850,712,1055,820,0],['창고',1055,712,1168,820,0],['실외기실',850,80,1168,282,0]];
+const EXT=[[37,820,1168,820,[[105,220,'w'],[330,440,'w'],[565,790,'w'],[915,1045,'w'],[1075,1135,'w']]],[37,282,37,820],[37,282,305,282,[[225,280,'d']]],[305,80,305,282],[305,80,1168,80,[[390,455,'w'],[625,755,'w'],[885,965,'w'],[1040,1115,'w']]],[1168,80,1168,820]];
+const INT=[[37,520,278,520,[[218,266,'d']]],[278,520,500,520,[[436,484,'d']]],[278,520,278,820],[500,520,500,820],[180,282,180,520,[[458,512,'d']]],[37,340,180,340],[330,282,330,425,[[330,395,'d']]],[330,425,500,425,[[385,445,'w']]],[500,245,500,425],[370,245,565,245],[565,80,565,245,[[178,240,'d']]],[850,80,850,820,[[428,482,'d']]],[850,282,1168,282,[[1050,1110,'d']]],[1000,80,1000,282,[[170,270,'o']]],[1045,282,1045,420],[850,420,1168,420,[[980,1040,'d'],[1045,1130,'o']]],[850,712,1168,712,[[905,1045,'d']]],[1055,712,1055,820,[[725,780,'d']]]];
+const BLOCKS=[[305,80,370,282,2.3,'#e7e0d5'],[37,282,180,340,2.3,'#e7e0d5'],[565,80,850,140,.9,'#ece7df'],[790,140,850,250,.9,'#ece7df'],[620,92,680,130,.905,'#2f2f31'],[700,92,760,130,.905,'#b7bec2'],[783,250,850,420,2.2,'#ddd6cb'],[500,248,693,292,.9,'#d6c6ae'],[180,282,212,425,2.2,'#e7e0d5'],[1130,282,1168,420,2.2,'#e7e0d5'],[855,170,997,282,2.2,'#e7e0d5'],[42,345,165,398,.55,'#fbfbfb'],[45,470,85,512,.42,'#fbfbfb'],[45,410,85,450,.85,'#fbfbfb'],[1000,290,1040,330,.42,'#fbfbfb'],[935,290,975,325,.85,'#fbfbfb']];
+
+/* ---------- 가구 목록 ---------- */
+const CATN={all:'전체',bed:'침대',sofa:'소파·의자',table:'테이블',desk:'책상',store:'수납',app:'가전',etc:'기타',ikea:'IKEA',mine:'내 가구'};
+const SHAPES={box:'상자(기본)',bed:'침대',bunk:'2층 침대',sofa:'소파',lsofa:'L자 소파',chair:'의자',table:'테이블',round:'원형 테이블',desk:'책상',wardrobe:'옷장·장·신발장',drawer:'서랍장·TV장',shelf:'오픈 선반·책장',hanger:'행거',tv:'TV',fridge:'냉장고·에어컨',washer:'세탁기·건조기',rug:'러그·매트',plant:'화분',lamp:'조명'};
+const RAW=[
+['bed','싱글 침대 (매트 100×200)','표준 규격','bed',108,210,90,'#cfb08a'],
+['bed','슈퍼싱글 침대 (매트 110×200)','표준 규격','bed',118,210,90,'#cfb08a'],
+['bed','퀸 침대 (매트 150×200)','표준 규격','bed',160,215,95,'#b48e66'],
+['bed','킹 침대 (매트 160×200)','표준 규격','bed',170,215,95,'#9b7553'],
+['bed','라지킹 침대 (매트 180×200)','표준 규격','bed',190,215,95,'#7f5f45'],
+['bed','패밀리 침대 (SS+Q 저상형)','표준 규격','bed',270,210,35,'#d9c6aa'],
+['bed','2층 침대 (슈퍼싱글)','표준 규격','bunk',125,215,165,'#d6c0a0'],
+['bed','MALM 높은 침대프레임 160×200','IKEA','bed',177,209,100,'#f1ede6'],
+['sofa','1인 암체어','표준 규격','sofa',80,82,85,'#b9a58f'],
+['sofa','2인 소파','표준 규격','sofa',160,85,80,'#9aa79a'],
+['sofa','3인 패브릭 소파','표준 규격','sofa',210,92,82,'#bdb5a9'],
+['sofa','4인 소파','표준 규격','sofa',250,95,82,'#8d8679'],
+['sofa','L자 카우치 소파','표준 규격','lsofa',260,160,82,'#a9a196'],
+['sofa','KIVIK 3인용 소파','IKEA','sofa',228,95,83,'#8f9aa3'],
+['sofa','EKTORP 3인용 소파','IKEA','sofa',218,88,88,'#e3ddd2'],
+['sofa','STRANDMON 윙체어','IKEA','sofa',82,96,101,'#6f8b7a'],
+['sofa','POÄNG 암체어','IKEA','chair',68,82,100,'#c8a172'],
+['sofa','식탁 의자','표준 규격','chair',45,50,82,'#9c7a58'],
+['table','4인 식탁','표준 규격','table',120,75,74,'#b08a5e'],
+['table','6인 식탁','표준 규격','table',160,85,74,'#8e6c4c'],
+['table','원형 식탁 Ø100','표준 규격','round',100,100,74,'#e9e4dc'],
+['table','거실 테이블','표준 규격','table',100,50,38,'#c49a6c'],
+['table','LISABO 식탁','IKEA','table',140,78,74,'#cfa877'],
+['table','MELLTORP 식탁','IKEA','table',125,75,74,'#f2f0eb'],
+['table','LACK 커피테이블','IKEA','table',90,55,45,'#2e2b28'],
+['table','LACK 사이드테이블','IKEA','table',55,55,45,'#f2f0eb'],
+['desk','책상 1200','표준 규격','desk',120,60,73,'#e8e2d8'],
+['desk','책상 1400','표준 규격','desk',140,70,73,'#c9a982'],
+['desk','MICKE 책상','IKEA','desk',105,50,75,'#f2f0eb'],
+['desk','컴퓨터 의자','표준 규격','chair',60,60,110,'#3d3d40'],
+['desk','화장대','표준 규격','desk',80,40,75,'#eadfd2'],
+['store','옷장 1200 (여닫이)','표준 규격','wardrobe',120,60,210,'#eee8df'],
+['store','옷장 800','표준 규격','wardrobe',80,60,210,'#eee8df'],
+['store','붙박이장 2400','표준 규격','wardrobe',240,60,235,'#f3efe8'],
+['store','시스템 행거 1200','표준 규격','hanger',120,50,190,'#cfc8bd'],
+['store','5단 서랍장','표준 규격','drawer',80,45,110,'#d8bf9c'],
+['store','와이드 서랍장','표준 규격','drawer',120,45,80,'#efe9e0'],
+['store','5단 책장','표준 규격','shelf',80,30,180,'#d4b791'],
+['store','TV 거실장 1800','표준 규격','drawer',180,40,45,'#c39c71'],
+['store','신발장 900','표준 규격','wardrobe',90,35,120,'#efe9e0'],
+['store','PAX 옷장 100×58×236','IKEA','wardrobe',100,58,236,'#f2f0eb'],
+['store','PAX 옷장 50×58×236','IKEA','wardrobe',50,58,236,'#f2f0eb'],
+['store','MALM 6칸 서랍장','IKEA','drawer',160,48,78,'#f2f0eb'],
+['store','MALM 3칸 서랍장','IKEA','drawer',80,48,78,'#f2f0eb'],
+['store','HEMNES 8칸 서랍장','IKEA','drawer',160,50,96,'#f2f0eb'],
+['store','BILLY 책장','IKEA','shelf',80,28,202,'#f2f0eb'],
+['store','KALLAX 선반 2×4','IKEA','shelf',77,39,147,'#f2f0eb'],
+['store','KALLAX 선반 4×4','IKEA','shelf',147,39,147,'#f2f0eb'],
+['store','BESTÅ TV장','IKEA','drawer',180,42,38,'#f2f0eb'],
+['store','HEMNES 신발장','IKEA','wardrobe',89,30,127,'#f2f0eb'],
+['app','양문형 냉장고','표준 규격','fridge',91,93,179,'#d9dcde'],
+['app','김치냉장고 (스탠드)','표준 규격','fridge',70,80,185,'#e6e4df'],
+['app','드럼 세탁기','표준 규격','washer',70,80,100,'#eceeef'],
+['app','건조기','표준 규격','washer',70,80,100,'#d5d8db'],
+['app','65형 TV','표준 규격','tv',145,25,90,'#1c1c1e'],
+['app','75형 TV','표준 규격','tv',168,30,103,'#1c1c1e'],
+['app','스탠드 에어컨','표준 규격','fridge',40,38,185,'#f4f4f2'],
+['etc','러그 160×230','표준 규격','rug',160,230,1,'#cbbfae'],
+['etc','러그 200×300','표준 규격','rug',200,300,1,'#b7a891'],
+['etc','대형 화분','표준 규격','plant',45,45,130,'#d7cbbb'],
+['etc','플로어 스탠드 조명','표준 규격','lamp',40,40,160,'#efe6d6'],
+['etc','업라이트 피아노','표준 규격','box',150,60,125,'#2a2420']];
+const CAT=RAW.map((r,i)=>({id:'c'+i,cat:r[0],name:r[1],brand:r[2],shape:r[3],w:r[4],d:r[5],h:r[6],color:r[7]}));
+const COLORS=['#f2f0eb','#e9dfcf','#cfb08a','#b08a5e','#7f5f45','#3d3a36','#9aa79a','#8f9aa3','#c9b6a6','#d7a38a','#6f8b7a','#1c1c1e'];
+
+/* ---------- 상태 ---------- */
+const uid=()=>Math.random().toString(36).slice(2,10);
+const num=(v,lo,hi,d)=>{v=+v;return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):d};
+const col=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#c8b8a0';
+const clean=o=>({id:String(o.id||uid()).slice(0,20),name:String(o.name||'가구').slice(0,40),brand:String(o.brand||'').slice(0,40),shape:SHAPES[o.shape]?o.shape:'box',w:num(o.w,5,800,100),d:num(o.d,1,800,50),h:num(o.h,1,300,80),color:col(o.color),x:num(o.x,-5,40,1),z:num(o.z,-5,40,1),r:num(o.r,-3600,3600,0),e:num(o.e,0,250,0)});
+let custom=Array.isArray(saved.custom)?saved.custom.map(c=>({...clean(c),cat:'mine',mine:1})):[];
+let items=[],sel=null,hist=[];
+let opt={tall:!!saved.tall,snap:saved.snap!==false,labels:saved.labels!==false};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({v:1,S,items,custom:custom.map(({cat,mine,...c})=>c),...opt}))}catch(e){}};
+const byId=id=>items.find(i=>i.id===id);
+const findCat=n=>CAT.find(c=>c.name===n);
+function sample(){
+ const P=(name,x,y,r,e)=>{const c=findCat(name);return clean({...c,id:uid(),x:mx(x),z:mz(y),r:r||0,e:e||0})};
+ return [P('MALM 높은 침대프레임 160×200',1063,566,-90),P('MALM 6칸 서랍장',878,566,90),P('러그 160×230',672,640,90),P('KIVIK 3인용 소파',801,640,-90),P('BESTÅ TV장',525,640,90),P('65형 TV',524,640,90,38),P('LACK 커피테이블',680,640,90),P('대형 화분',822,790),
+ P('LISABO 식탁',690,362),P('식탁 의자',655,318),P('식탁 의자',725,318),P('식탁 의자',655,406,180),P('식탁 의자',725,406,180),
+ P('슈퍼싱글 침대 (매트 110×200)',379,757,90),P('책상 1200',311,600,90),P('컴퓨터 의자',352,600,-90),
+ P('PAX 옷장 100×58×236',91,552),P('슈퍼싱글 침대 (매트 110×200)',142,757,90),P('드럼 세탁기',410,126),P('건조기',480,126)];
+}
+items=Array.isArray(saved.items)?saved.items.map(clean):sample();
+
+/* ---------- three.js ---------- */
+const canvas=$('#c'),stage=$('#stage');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(45,1,.1,300);
+const controls=new THREE.OrbitControls(camera,canvas);
+controls.enableDamping=true;controls.dampingFactor=.12;controls.maxPolarAngle=Math.PI/2-.05;controls.minDistance=1.2;controls.maxDistance=60;controls.screenSpacePanning=false;
+scene.add(new THREE.HemisphereLight(0xffffff,0xcdbba5,.72));
+scene.add(new THREE.AmbientLight(0xffffff,.16));
+const sun=new THREE.DirectionalLight(0xfff3e4,.62);sun.castShadow=true;
+sun.shadow.mapSize.set(innerWidth>900?2048:1024,innerWidth>900?2048:1024);sun.shadow.bias=-.0005;
+Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10,near:1,far:60});
+scene.add(sun,sun.target);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:0xe6dfd4,roughness:1}));
+ground.rotation.x=-Math.PI/2;ground.position.y=-.01;ground.receiveShadow=true;scene.add(ground);
+function theme(){const r=document.documentElement.dataset.theme;const dark=r?r==='dark':matchMedia('(prefers-color-scheme: dark)').matches;scene.background=new THREE.Color(dark?0x1d1a16:0xefe8de);ground.material.color.set(dark?0x2a251f:0xe4ddd1);needs=true}
+let needs=true;
+
+const BOX=new THREE.BoxGeometry(1,1,1);
+const mats={};const mat=c=>mats[c]||(mats[c]=new THREE.MeshStandardMaterial({color:c,roughness:.82}));
+function shade(h,f){const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const t=f>0?255:0,k=Math.abs(f);r=Math.round(r+(t-r)*k);g=Math.round(g+(t-g)*k);b=Math.round(b+(t-b)*k);return '#'+((1<<24)|(r<<16)|(g<<8)|b).toString(16).slice(1)}
+function tex(kind){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+ if(kind==='wood'||kind==='oak'){const base=kind==='wood'?[201,150,99]:[226,203,168];
+  for(let r=0;r<8;r++){const off=(r*53)%128;for(let k=-1;k<3;k++){const v=Math.abs(Math.sin(r*12.9+k*78.2)*43758.5)%1,f=.9+v*.16;g.fillStyle=`rgb(${base.map(b=>Math.min(255,b*f|0))})`;g.fillRect(k*128+off,r*32,128,32);g.fillStyle='rgba(60,30,10,.14)';g.fillRect(k*128+off,r*32,1.5,32)}g.fillStyle='rgba(60,30,10,.16)';g.fillRect(0,r*32,256,1)}
+  g.globalAlpha=.05;for(let i=0;i<140;i++){g.fillStyle=i%2?'#3a2010':'#fff';g.fillRect((i*97)%256,(i*41)%256,40+(i*13)%60,1)}g.globalAlpha=1}
+ else{g.fillStyle=kind==='bath'?'#e3ebee':'#ebe5da';g.fillRect(0,0,256,256);g.strokeStyle='rgba(0,0,0,.12)';g.lineWidth=2;g.beginPath();for(let i=0;i<=256;i+=64){g.moveTo(i,0);g.lineTo(i,256);g.moveTo(0,i);g.lineTo(256,i)}g.stroke()}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t}
+const TEX={wood:tex('wood'),oak:tex('oak'),tile:tex('tile'),bath:tex('bath')};
+const WALLM=[...Array(6)].map((_,i)=>new THREE.MeshStandardMaterial({color:i===2?0x4a4037:0xf5f1ea,roughness:.95}));
+const GLASS=new THREE.MeshStandardMaterial({color:0xa9d2e2,transparent:true,opacity:.35,roughness:.1});
+
+let house=new THREE.Group();scene.add(house);
+function buildHouse(){
+ scene.remove(house);house.traverse(o=>{if(o.geometry&&o.geometry!==BOX)o.geometry.dispose();if(o.material&&o.material.map)o.material.dispose()});
+ house=new THREE.Group();scene.add(house);
+ const H=opt.tall?2.3:1.0;
+ FLOORS.forEach((f,i)=>{const[x1,y1,x2,y2,k]=f,w=(x2-x1)*S,d=(y2-y1)*S;const t=TEX[k].clone();t.needsUpdate=true;t.repeat.set(w,d);
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshStandardMaterial({map:t,roughness:.9}));m.rotation.x=-Math.PI/2;m.position.set(mx((x1+x2)/2),.002+i*.0005,mz((y1+y2)/2));m.receiveShadow=true;house.add(m)});
+ const wall=(s,t)=>{const[x1,y1,x2,y2,ops=[]]=s,hor=y1===y2,ex=t/2/S,c=hor?y1:x1;const a0=Math.min(hor?x1:y1,hor?x2:y2)-ex,a1=Math.max(hor?x1:y1,hor?x2:y2)+ex;
+  const piece=(a,b,y0,y1,gl)=>{y1=Math.min(y1,H);if(y1-y0<.01||b-a<.5)return;const L=(b-a)*S,th=gl?.02:t,m=new THREE.Mesh(BOX,gl?GLASS:WALLM);
+   if(hor){m.scale.set(L,y1-y0,th);m.position.set(mx((a+b)/2),(y0+y1)/2,mz(c))}else{m.scale.set(th,y1-y0,L);m.position.set(mx(c),(y0+y1)/2,mz((a+b)/2))}
+   if(!gl){m.castShadow=m.receiveShadow=true}house.add(m)};
+  let cur=a0;for(const[o1,o2,ty]of[...ops].sort((p,q)=>p[0]-q[0])){piece(cur,o1,0,H);if(ty==='d')piece(o1,o2,2.1,H);if(ty==='w'){piece(o1,o2,0,.9);piece(o1,o2,2.1,H);piece(o1,o2,.9,2.1,1)}cur=o2}piece(cur,a1,0,H)};
+ EXT.forEach(s=>wall(s,.2));INT.forEach(s=>wall(s,.12));
+ BLOCKS.forEach(([x1,y1,x2,y2,h,c])=>{const m=new THREE.Mesh(BOX,mat(c));const hh=Math.min(h,H);m.scale.set((x2-x1)*S,hh,(y2-y1)*S);m.position.set(mx((x1+x2)/2),hh/2,mz((y1+y2)/2));m.castShadow=m.receiveShadow=true;house.add(m)});
+ sun.position.set(HW()/2+6,14,HD()/2+9);sun.target.position.set(HW()/2,0,HD()/2);
+ buildLabels();needs=true;
+}
+
+/* ---------- 가구 모델 ---------- */
+function bx(g,w,h,d,x,y,z,c){const m=new THREE.Mesh(BOX,mat(c));m.scale.set(Math.max(w,.005),Math.max(h,.005),Math.max(d,.005));m.position.set(x,y+h/2,z);m.castShadow=m.receiveShadow=true;g.add(m);return m}
+function cy(g,rt,rb,h,x,y,z,c,seg){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||28),mat(c));m.position.set(x,y+h/2,z);m.castShadow=m.receiveShadow=true;g.add(m);return m}
+const B={
+ box:(g,w,d,h,c)=>bx(g,w,h,d,0,0,0,c),
+ bed(g,w,d,h,c){const f=Math.min(.3,h*.4);bx(g,w,f,d,0,0,0,c);const mh=Math.min(.22,Math.max(.05,h-f));bx(g,w-.06,mh,d-.12,0,f,.04,'#f4f1ea');if(h>f+mh)bx(g,w,h,.06,0,0,-d/2+.03,shade(c,-.12));
+  const top=f+mh,n=w>1.3?2:1;for(let i=0;i<n;i++)bx(g,Math.min(.6,w*(n>1?.38:.6)),.1,.34,n>1?(i?1:-1)*w*.23:0,top,-d/2+.32,'#ffffff');bx(g,w-.04,.04,d*.55,0,top,d*.2,'#d9cbb6')},
+ bunk(g,w,d,h,c){[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>bx(g,.07,h,.07,a*(w/2-.035),0,b*(d/2-.035),c));[.2,h*.58].forEach(y=>{bx(g,w,.1,d,0,y,0,c);bx(g,w-.1,.15,d-.12,0,y+.1,0,'#f4f1ea');bx(g,w-.1,.04,d*.5,0,y+.25,d*.2,'#c9d4dc')});bx(g,w,.18,.04,0,h-.18,d/2-.02,c);bx(g,w,.18,.04,0,h-.18,-d/2+.02,c)},
+ sofa(g,w,d,h,c){const s=Math.min(.42,h*.5),aw=Math.min(.16,w*.18),bd=Math.min(.22,d*.25);bx(g,w,s,d,0,0,0,c);bx(g,w,h,bd,0,0,-d/2+bd/2,shade(c,-.08));bx(g,aw,Math.min(.62,h*.8),d,-w/2+aw/2,0,0,shade(c,-.08));bx(g,aw,Math.min(.62,h*.8),d,w/2-aw/2,0,0,shade(c,-.08));
+  const cw=w-2*aw,n=Math.max(1,Math.round(cw/.7));for(let i=0;i<n;i++)bx(g,cw/n-.02,.1,d-bd-.04,-cw/2+cw/n*(i+.5),s,bd/2,shade(c,.12))},
+ lsofa(g,w,d,h,c){const s=.42,dd=Math.min(.95,d),ch=Math.min(.95,w*.4);bx(g,w,s,dd,0,0,-d/2+dd/2,c);bx(g,ch,s,d-dd,w/2-ch/2,0,dd/2,c);bx(g,w,h,.2,0,0,-d/2+.1,shade(c,-.08));bx(g,.16,.62,dd,-w/2+.08,0,-d/2+dd/2,shade(c,-.08));
+  bx(g,w-.36,.1,dd-.26,-.02,s,-d/2+.2+(dd-.2)/2,shade(c,.12));bx(g,ch-.06,.1,d-dd-.04,w/2-ch/2,s,dd/2,shade(c,.12))},
+ chair(g,w,d,h,c){const s=Math.min(.45,h*.55),lc=shade(c,-.25);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>bx(g,.04,s,.04,a*(w/2-.03),0,b*(d/2-.03),lc));bx(g,w,.06,d,0,s,0,c);if(h>s+.1)bx(g,w,h-s-.06,.05,0,s+.06,-d/2+.025,c)},
+ table(g,w,d,h,c){const lc=shade(c,-.18);bx(g,w,.04,d,0,h-.04,0,c);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>bx(g,.05,h-.04,.05,a*(w/2-.06),0,b*(d/2-.06),lc))},
+ round(g,w,d,h,c){const m=cy(g,w/2,w/2,.04,0,h-.04,0,c,40);m.scale.z=d/w;cy(g,.04,.04,h-.04,0,0,0,shade(c,-.2));cy(g,w*.22,w*.24,.03,0,0,0,shade(c,-.2))},
+ desk(g,w,d,h,c){B.table(g,w,d,h,c);if(w>.8)bx(g,.4,h-.06,d-.08,w/2-.24,0,0,shade(c,-.05))},
+ wardrobe(g,w,d,h,c){bx(g,w,h,d,0,0,0,c);const n=Math.max(1,Math.round(w/.5)),lc=shade(c,-.3);for(let i=1;i<n;i++)bx(g,.008,h-.06,.01,-w/2+i*w/n,.03,d/2+.004,lc);for(let i=0;i<n;i++)bx(g,.02,.18,.02,-w/2+w/n*(i+(i%2?.12:.88)),h*.5,d/2+.012,lc)},
+ drawer(g,w,d,h,c){bx(g,w,h,d,0,0,0,c);const rows=Math.max(1,Math.round(h/.24)),cols=w>1.1?2:1,lc=shade(c,-.3);for(let r=1;r<rows;r++)bx(g,w-.04,.008,.01,0,h*r/rows,d/2+.004,lc);if(cols>1)bx(g,.008,h-.04,.01,0,.02,d/2+.004,lc);for(let r=0;r<rows;r++)for(let k=0;k<cols;k++)bx(g,.12,.015,.015,cols>1?(k?1:-1)*w/4:0,h*(r+.5)/rows,d/2+.012,lc)},
+ shelf(g,w,d,h,c){const t=.025;bx(g,t,h,d,-w/2+t/2,0,0,c);bx(g,t,h,d,w/2-t/2,0,0,c);bx(g,w,.008,.008,0,0,-d/2+.004,c);const back=bx(g,w,h,.008,0,0,-d/2+.004,shade(c,-.08));const n=Math.max(2,Math.round(h/.36));for(let i=0;i<=n;i++)bx(g,w,t,d,0,Math.min(h-t,i*h/n),0,c);const v=Math.round(w/.37);for(let i=1;i<v;i++)bx(g,t,h,d,-w/2+i*w/v,0,0,c)},
+ hanger(g,w,d,h,c){const p=shade(c,-.3);bx(g,.035,h,.035,-w/2+.02,0,0,p);bx(g,.035,h,.035,w/2-.02,0,0,p);bx(g,w,.03,.03,0,h-.08,0,p);bx(g,w,.025,d,0,.12,0,c);const cl=['#8aa0b4','#d8c4a8','#b46a5a','#5f6b5b','#e9e5df','#6b5a8a'];const n=Math.max(2,Math.round(w/.18));for(let i=0;i<n;i++)bx(g,.035,Math.min(.8,h*.45),d*.75,-w/2+.1+i*(w-.2)/(n-1||1),h-.1-Math.min(.8,h*.45),0,cl[i%cl.length])},
+ tv(g,w,d,h,c){bx(g,w*.35,.02,d*.8,0,0,0,'#2b2b2d');bx(g,.08,.07,.04,0,.02,0,'#2b2b2d');bx(g,w,h-.08,.045,0,.08,0,c);bx(g,w-.03,h-.11,.002,0,.095,.024,'#0b0f17')},
+ fridge(g,w,d,h,c){bx(g,w,h,d,0,0,0,c);const lc=shade(c,-.3);if(w>.6)bx(g,.008,h-.04,.01,0,.02,d/2+.004,lc);else bx(g,w-.04,.008,.01,0,h*.6,d/2+.004,lc);[-1,1].forEach(a=>{if(w>.6||a>0)bx(g,.025,h*.35,.03,w>.6?a*.06:w/2-.08,h*.45,d/2+.02,lc)})},
+ washer(g,w,d,h,c){bx(g,w,h,d,0,0,0,c);const r=Math.min(w,h)*.3;const m=cy(g,r,r,.02,0,0,0,'#3c4650',40);m.rotation.x=Math.PI/2;m.position.set(0,h*.5,d/2+.01);const m2=cy(g,r*.75,r*.75,.022,0,0,0,'#8fa3b3',40);m2.rotation.x=Math.PI/2;m2.position.set(0,h*.5,d/2+.012);bx(g,w,.08,.005,0,h-.1,d/2+.003,shade(c,-.15))},
+ rug(g,w,d,h,c){const m=bx(g,w,Math.min(h,.02),d,0,0,0,c);m.castShadow=false;bx(g,w-.16,.003,d-.16,0,Math.min(h,.02),0,shade(c,.15)).castShadow=false},
+ plant(g,w,d,h,c){const ph=h*.3;cy(g,w*.32,w*.25,ph,0,0,0,c);const r=w*.55,sy=(h-ph)/(2*r);const s=new THREE.Mesh(new THREE.SphereGeometry(r,20,14),mat('#5d8a57'));s.scale.set(1,Math.max(.6,sy),d/w);s.position.y=ph+r*Math.max(.6,sy);s.castShadow=true;g.add(s)},
+ lamp(g,w,d,h,c){cy(g,w*.35,w*.38,.03,0,0,0,'#3a3530');cy(g,.012,.012,h-.25,0,.03,0,'#3a3530');cy(g,w*.3,w*.5,.28,0,h-.28,0,c)}
+};
+const itemsG=new THREE.Group();scene.add(itemsG);const groups=new Map();
+function draw(it){const old=groups.get(it.id);if(old){itemsG.remove(old);old.traverse(o=>{if(o.geometry&&o.geometry!==BOX)o.geometry.dispose()})}
+ const g=new THREE.Group();g.userData.id=it.id;(B[it.shape]||B.box)(g,it.w/100,it.d/100,it.h/100,it.color);place(g,it);itemsG.add(g);groups.set(it.id,g);needs=true}
+function place(g,it){g.position.set(it.x,it.e/100+(it.shape==='rug'?.006:0),it.z);g.rotation.y=-it.r*Math.PI/180}
+function drawAll(){groups.forEach(g=>itemsG.remove(g));groups.clear();items.forEach(draw)}
+const selBox=new THREE.LineSegments(new THREE.EdgesGeometry(BOX),new THREE.LineBasicMaterial({color:0xd0601c}));selBox.visible=false;scene.add(selBox);
+function updSelBox(){const it=sel&&byId(sel),g=sel&&groups.get(sel);selBox.visible=!!g;if(!g)return;selBox.scale.set(it.w/100+.03,Math.max(it.h/100,.02)+.02,it.d/100+.03);selBox.position.set(g.position.x,g.position.y+it.h/200,g.position.z);selBox.rotation.y=g.rotation.y}
+
+/* ---------- 카메라 ---------- */
+let tw=null;const RM=matchMedia('(prefers-reduced-motion: reduce)');
+function fly(pos,tgt){tw={p0:camera.position.clone(),t0:controls.target.clone(),pos,tgt,st:performance.now()};needs=true}
+const PANEL=()=>innerWidth>=900?410:0;
+function fitDist(w,d){const cw=stage.clientWidth,ch=stage.clientHeight,v=camera.fov*Math.PI/360,h=Math.atan(Math.tan(v)*Math.max(.3,(cw-PANEL())/ch));return Math.max((w/2+.6)/Math.tan(h),(d/2+.6)/Math.tan(v))}
+let view='3d';
+function home(v){view=v||view;$('#v3d').classList.toggle('on',view==='3d');$('#vtop').classList.toggle('on',view==='top');const c=new THREE.Vector3(HW()/2,0,HD()/2),dist=fitDist(HW(),HD());
+ if(view==='top')fly(new THREE.Vector3(c.x,dist*1.02,c.z+.01),c);else{const k=PANEL()?1.12:.92;fly(new THREE.Vector3(c.x,dist*.79*k,c.z+dist*.61*k),c.clone().add(new THREE.Vector3(0,0,1.4)))}}
+function focusRoom(l){const[,x1,y1,x2,y2]=l,c=new THREE.Vector3(mx((x1+x2)/2),0,mz((y1+y2)/2)),dist=fitDist((x2-x1)*S,(y2-y1)*S)*1.05+.6;
+ if(view==='top')fly(new THREE.Vector3(c.x,dist,c.z+.01),c);else fly(new THREE.Vector3(c.x,dist*.8,c.z+dist*.6),c)}
+
+/* ---------- 방 이름 ---------- */
+const labelsEl=$('#labels');const lv=new THREE.Vector3();
+function buildLabels(){labelsEl.innerHTML=LABELS.map((l,i)=>`<button class="lb" data-i="${i}">${esc(l[0])}${l[5]?`<small>${((l[3]-l[1])*S).toFixed(1)} × ${((l[4]-l[2])*S).toFixed(1)}m</small>`:''}</button>`).join('');labelsEl.classList.toggle('off',!opt.labels)}
+function placeLabels(){if(!opt.labels)return;const r=canvas.getBoundingClientRect(),els=labelsEl.children;LABELS.forEach((l,i)=>{lv.set(mx((l[1]+l[3])/2),.05,mz((l[2]+l[4])/2)).project(camera);const e=els[i];if(!e)return;if(lv.z>1||Math.abs(lv.x)>1.1||Math.abs(lv.y)>1.1){e.style.display='none';return}e.style.display='';e.style.transform=`translate(${(lv.x+1)/2*r.width}px,${(1-lv.y)/2*r.height}px) translate(-50%,-50%)`})}
+labelsEl.addEventListener('click',e=>{const b=e.target.closest('.lb');if(b)focusRoom(LABELS[+b.dataset.i])});
+
+/* ---------- 선택·이동 ---------- */
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),0),hp=new THREE.Vector3();
+function setRay(e){const r=canvas.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera)}
+function pick(e){setRay(e);for(const h of ray.intersectObjects(itemsG.children,true)){let o=h.object;while(o&&!o.userData.id)o=o.parent;if(o)return o.userData.id}return null}
+function floorAt(e){setRay(e);return ray.ray.intersectPlane(plane,hp)}
+const ptrs=new Set();let drag=null,down=null;
+stage.addEventListener('pointerdown',e=>{ptrs.add(e.pointerId);if(e.target!==canvas)return;
+ if(ptrs.size>1){if(drag){finishDrag();}down=null;return}
+ const id=pick(e);down={x:e.clientX,y:e.clientY,id};
+ if(id){select(id);const it=byId(id),p=floorAt(e);if(p){drag={id,pid:e.pointerId,ox:it.x-p.x,oz:it.z-p.z,moved:false,before:JSON.stringify(items)};controls.enabled=false}}
+},true);
+addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.pid)return;if(!drag.moved&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<5)return;const p=floorAt(e);if(!p)return;const it=byId(drag.id);if(!it)return;
+ let x=p.x+drag.ox,z=p.z+drag.oz;if(opt.snap){x=Math.round(x*20)/20;z=Math.round(z*20)/20}it.x=Math.min(HW(),Math.max(0,x));it.z=Math.min(HD(),Math.max(0,z));drag.moved=true;place(groups.get(it.id),it);needs=true});
+function finishDrag(){if(drag.moved){pushHist(drag.before);save();selText()}drag=null;controls.enabled=true}
+function up(e){ptrs.delete(e.pointerId);if(drag&&e.pointerId===drag.pid){finishDrag();down=null;return}
+ if(down&&!down.id&&e.type==='pointerup'&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<6&&e.target===canvas)select(null);down=null}
+addEventListener('pointerup',up);addEventListener('pointercancel',up);
+
+function select(id){sel=id;const it=id&&byId(id);$('#selbar').hidden=!it;if(it)selText();updSelBox();needs=true}
+function selText(){const it=byId(sel);if(!it)return;$('#sname').textContent=it.name;$('#sdim').textContent=`${+it.w.toFixed(1)}×${+it.d.toFixed(1)}×${+it.h.toFixed(1)}cm`}
+function pushHist(s){hist.push(s);if(hist.length>80)hist.shift();$('#undo').disabled=false}
+function change(fn){const b=JSON.stringify(items);fn();pushHist(b);save()}
+$('#undo').onclick=()=>{const s=hist.pop();if(!s)return;items=JSON.parse(s);drawAll();if(sel&&!byId(sel))sel=null;select(sel);$('#undo').disabled=!hist.length;save()};
+
+function addItem(src){const t=controls.target;const it=clean({...src,id:uid(),x:Math.min(HW(),Math.max(0,t.x)),z:Math.min(HD(),Math.max(0,t.z)),r:0,e:0});change(()=>items.push(it));draw(it);select(it.id);if(innerWidth<900)sheetOpen(false)}
+$('#selbar').addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.a,it=byId(sel);if(!a||!it)return;
+ if(a==='rot'||a==='rot15'){change(()=>{it.r=((Math.round(it.r)+(a==='rot'?90:15))%360+360)%360});place(groups.get(it.id),it)}
+ if(a==='dup'){const c=clean({...it,id:uid(),x:Math.min(HW(),it.x+.3),z:Math.min(HD(),it.z+.3)});change(()=>items.push(c));draw(c);select(c.id);return}
+ if(a==='del'){change(()=>{items=items.filter(i=>i!==it)});const g=groups.get(it.id);itemsG.remove(g);groups.delete(it.id);select(null);return}
+ if(a==='edit'){openEdit(it);return}
+ updSelBox();needs=true});
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||!$('#modal').hidden)return;
+ if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();$('#undo').click();return}
+ if(!sel)return;const m={Delete:'del',Backspace:'del',r:'rot',R:'rot'}[e.key];if(m){e.preventDefault();$(`#selbar [data-a=${m}]`).click();return}
+ const st=e.shiftKey?.01:.05,dx={ArrowLeft:-st,ArrowRight:st}[e.key]||0,dz={ArrowUp:-st,ArrowDown:st}[e.key]||0;if(dx||dz){e.preventDefault();const it=byId(sel);change(()=>{it.x+=dx;it.z+=dz});place(groups.get(sel),it);updSelBox();needs=true}});
+
+/* ---------- 색상 선택 ---------- */
+function swatches(el,val){el.innerHTML=COLORS.map(c=>`<button type="button" class="sw${c===val?' on':''}" data-c="${c}" style="background:${c}" aria-label="색 ${c}"></button>`).join('')+`<input type="color" value="${col(val)}" aria-label="다른 색 고르기">`;el.dataset.v=col(val);
+ el.onclick=e=>{const b=e.target.closest('.sw');if(!b)return;el.dataset.v=b.dataset.c;el.querySelectorAll('.sw').forEach(s=>s.classList.toggle('on',s===b));el.querySelector('input').value=b.dataset.c};
+ el.querySelector('input').oninput=e=>{el.dataset.v=e.target.value;el.querySelectorAll('.sw').forEach(s=>s.classList.remove('on'))}}
+const shapeOpts=Object.entries(SHAPES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+$('#m-shape').innerHTML=shapeOpts;$('#e-shape').innerHTML=shapeOpts;$('#m-shape').value='drawer';
+swatches($('#m-sw'),'#e9dfcf');
+
+/* ---------- 수정 창 ---------- */
+let editing=null;
+function openEdit(it){editing=it.id;$('#e-name').value=it.name;$('#e-w').value=+it.w.toFixed(1);$('#e-d').value=+it.d.toFixed(1);$('#e-h').value=+it.h.toFixed(1);$('#e-e').value=Math.round(it.e);$('#e-r').value=Math.round(it.r);$('#e-shape').value=it.shape;$('#e-keep').checked=false;swatches($('#e-sw'),it.color);$('#modal').hidden=false;$('#e-w').focus()}
+$('#e-cancel').onclick=()=>{$('#modal').hidden=true};
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')$('#modal').hidden=true});
+$('#eform').addEventListener('submit',e=>{e.preventDefault();const it=byId(editing);if(!it)return;
+ change(()=>Object.assign(it,clean({...it,name:$('#e-name').value,w:$('#e-w').value,d:$('#e-d').value,h:$('#e-h').value,e:$('#e-e').value,r:$('#e-r').value,shape:$('#e-shape').value,color:$('#e-sw').dataset.v})));
+ if($('#e-keep').checked)addCustom(it);draw(it);select(it.id);$('#modal').hidden=true});
+
+/* ---------- 내 가구 ---------- */
+function addCustom(src){const c={...clean({...src,id:'m'+uid(),x:0,z:0,r:0,e:0}),cat:'mine',mine:1};custom.unshift(c);save();renderMine();renderCat();return c}
+$('#mform').addEventListener('submit',e=>{e.preventDefault();const c=addCustom({name:$('#m-name').value.trim()||'내 가구',shape:$('#m-shape').value,w:$('#m-w').value,d:$('#m-d').value,h:$('#m-h').value,color:$('#m-sw').dataset.v,brand:$('#m-brand').value.trim()||'직접 입력'});addItem(c)});
+function renderMine(){$('#mine').innerHTML=custom.length?custom.map(c=>`<div class="mi"><span>${esc(c.name)}<br><small>${esc(c.brand)} · ${+c.w}×${+c.d}×${+c.h}cm</small></span><button class="ghost" data-add="${esc(c.id)}">배치</button><button class="ghost" data-rm="${esc(c.id)}" aria-label="목록에서 삭제">삭제</button></div>`).join(''):'<p class="note">아직 없어요. 위에서 치수를 넣어 만들어 보세요.</p>'}
+$('#mine').addEventListener('click',e=>{const a=e.target.closest('[data-add]'),r=e.target.closest('[data-rm]');if(a){const c=custom.find(x=>x.id===a.dataset.add);if(c)addItem(c)}if(r){custom=custom.filter(x=>x.id!==r.dataset.rm);save();renderMine();renderCat()}});
+
+/* ---------- 목록·검색 ---------- */
+let cat='all';
+$('#chips').innerHTML=Object.entries(CATN).map(([k,v])=>`<button data-c="${k}"${k==='all'?' class="on"':''}>${v}</button>`).join('');
+$('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;$$('#chips button').forEach(x=>x.classList.toggle('on',x===b));renderCat()};
+const E=encodeURIComponent,NV=q=>'https://search.shopping.naver.com/search/all?query='+E(q);
+const SHOPS=[['IKEA',q=>'https://www.ikea.com/kr/ko/search/?q='+E(q)],['오늘의집',q=>'https://ohou.se/search/index?query='+E(q)],['쿠팡',q=>'https://www.coupang.com/np/search?q='+E(q)],['네이버쇼핑',NV],['삼익가구',q=>NV('삼익가구 '+q)],['한샘',q=>NV('한샘 '+q)],['리바트',q=>NV('리바트 '+q)],['일룸',q=>NV('일룸 '+q)],['시몬스',q=>NV('시몬스 '+q)]];
+function renderCat(){const q=$('#q').value.trim().toLowerCase();
+ const all=[...custom,...CAT].filter(c=>(cat==='all'||c.cat===cat||(cat==='ikea'&&c.brand==='IKEA'))&&(!q||(c.name+' '+c.brand+' '+CATN[c.cat]+' '+SHAPES[c.shape]).toLowerCase().includes(q)));
+ $('#list').innerHTML=all.map(c=>{const m=Math.max(c.w,c.d);return `<button class="card" data-id="${esc(c.id)}"><span class="fp"><i style="width:${Math.max(12,c.w/m*34)}px;height:${Math.max(6,c.d/m*34)}px;background:${col(c.color)}"></i></span><span class="nm">${esc(c.name)}</span><span class="mt"><span class="br">${esc(c.brand)}</span> · ${+c.w}×${+c.d}×${+c.h}</span></button>`}).join('')||`<p class="empty">목록에 없어요. 아래 쇼핑몰에서 찾아보고 ‘직접 만들기’에 치수를 넣어 보세요.</p>`;
+ const sq=$('#q').value.trim()||(cat!=='all'&&cat!=='ikea'&&cat!=='mine'?CATN[cat].split('·')[0]:'가구');
+ $('#shoplinks').innerHTML=SHOPS.map(([n,f])=>`<a href="${esc(f(sq))}" target="_blank" rel="noopener">${n}</a>`).join('')}
+$('#q').addEventListener('input',renderCat);
+$('#list').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b)return;const c=[...custom,...CAT].find(x=>x.id===b.dataset.id);if(c)addItem(c)});
+
+/* ---------- 패널 ---------- */
+const sheet=$('#sheet');
+function sheetOpen(v){sheet.classList.toggle('open',v)}
+$('#grab').onclick=()=>sheetOpen(!sheet.classList.contains('open'));
+$$('.tabs button').forEach(b=>b.onclick=()=>{const same=b.classList.contains('on');if(same&&innerWidth<900){sheetOpen(!sheet.classList.contains('open'));return}
+ $$('.tabs button').forEach(x=>x.classList.toggle('on',x===b));['cat','make','set'].forEach(t=>$('#p-'+t).hidden=t!==b.dataset.t);sheetOpen(true)});
+new ResizeObserver(()=>document.documentElement.style.setProperty('--sh',(innerWidth<900?sheet.offsetHeight:0)+'px')).observe(sheet);
+
+/* ---------- 설정 ---------- */
+const msg=t=>{$('#msg').textContent=t;clearTimeout(msg.t);msg.t=setTimeout(()=>$('#msg').textContent='',4000)};
+function syncSet(){$$('[data-wall]').forEach(b=>b.classList.toggle('on',+b.dataset.wall===+opt.tall));$('#s-snap').checked=opt.snap;$('#s-lab').checked=opt.labels;$('#s-liv').value=Math.round(LIV_PX*S*100)}
+$$('[data-wall]').forEach(b=>b.onclick=()=>{opt.tall=b.dataset.wall==='1';save();syncSet();buildHouse()});
+$('#s-snap').onchange=e=>{opt.snap=e.target.checked;save()};
+$('#s-lab').onchange=e=>{opt.labels=e.target.checked;save();labelsEl.classList.toggle('off',!opt.labels);needs=true};
+$('#s-livgo').onclick=()=>{const v=+$('#s-liv').value;if(!(v>=250&&v<=700)){msg('250~700cm 사이로 넣어 주세요.');return}const ns=v/100/LIV_PX,k=ns/S;change(()=>items.forEach(i=>{i.x*=k;i.z*=k}));S=ns;save();buildHouse();drawAll();select(sel);home();syncSet();msg(`집 크기를 거실 폭 ${v}cm 기준으로 맞췄어요.`)};
+$('#s-copy').onclick=async()=>{const code=JSON.stringify({v:1,S,items,custom:custom.map(({cat,mine,...c})=>c),...opt});try{await navigator.clipboard.writeText(code);msg('백업 코드를 복사했어요. 메모장이나 카톡 나와의 채팅에 붙여 두세요.')}catch(e){$('#s-in').value=code;$('#s-in').select();msg('자동 복사가 막혀서 아래 칸에 코드를 넣어 뒀어요. 길게 눌러 복사하세요.')}};
+$('#s-load').onclick=()=>{let d;try{d=JSON.parse($('#s-in').value)}catch(e){msg('코드를 읽지 못했어요. 전체를 빠짐없이 붙여 넣었는지 확인해 주세요.');return}if(!d||!Array.isArray(d.items)){msg('백업 코드 형식이 아니에요.');return}
+ change(()=>{items=d.items.slice(0,500).map(clean)});if(+d.S>0.005&&+d.S<0.03)S=+d.S;if(Array.isArray(d.custom))custom=d.custom.slice(0,200).map(c=>({...clean(c),cat:'mine',mine:1}));opt.tall=!!d.tall;save();buildHouse();drawAll();select(null);renderMine();renderCat();syncSet();msg(`가구 ${items.length}개를 불러왔어요.`)};
+$('#s-sample').onclick=()=>{change(()=>{items=sample()});drawAll();select(null);msg('샘플 배치로 되돌렸어요. 되돌리기(↶)로 취소할 수 있어요.')};
+let clr=0;$('#s-clear').onclick=e=>{if(Date.now()-clr>3000){clr=Date.now();e.target.textContent='한 번 더 누르면 모두 치워요';setTimeout(()=>e.target.textContent='가구 모두 치우기',3000);return}clr=0;e.target.textContent='가구 모두 치우기';change(()=>{items=[]});drawAll();select(null);msg('모두 치웠어요. 되돌리기(↶)로 취소할 수 있어요.')};
+
+/* ---------- 시작 ---------- */
+$('#v3d').onclick=()=>home('3d');$('#vtop').onclick=()=>home('top');
+let tipSeen=false;try{tipSeen=!!localStorage.getItem(KEY+'-tip')}catch(e){}
+$('#tip').hidden=tipSeen;$('#tipx').onclick=()=>{$('#tip').hidden=true;try{localStorage.setItem(KEY+'-tip','1')}catch(e){}};
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;const o=PANEL()/2;if(o)camera.setViewOffset(w,h,o,0,w,h);else camera.clearViewOffset();camera.updateProjectionMatrix();needs=true}
+new ResizeObserver(resize).observe(stage);resize();
+new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',theme);theme();
+controls.addEventListener('change',()=>needs=true);
+buildHouse();drawAll();renderCat();renderMine();syncSet();
+{const c=new THREE.Vector3(HW()/2,0,HD()/2),dist=fitDist(HW(),HD());const k=PANEL()?1.12:.92;camera.position.set(c.x,dist*.79*k,c.z+dist*.61*k);controls.target.copy(c).add(new THREE.Vector3(0,0,1.4))}
+$('#loading').remove();
+function loop(now){requestAnimationFrame(loop);
+ if(tw){let k=RM.matches?1:Math.min(1,(now-tw.st)/600);const q=k<.5?2*k*k:1-((-2*k+2)**2)/2;camera.position.lerpVectors(tw.p0,tw.pos,q);controls.target.lerpVectors(tw.t0,tw.tgt,q);if(k>=1)tw=null;needs=true}
+ if(controls.update()||needs){needs=false;updSelBox();renderer.render(scene,camera);placeLabels()}}
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
