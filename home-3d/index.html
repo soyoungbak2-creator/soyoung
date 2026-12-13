@@ -35,10 +35,31 @@ header .seg{margin-left:auto}
 .pill{border:0;background:var(--panel);border-radius:14px;width:44px;height:44px;box-shadow:0 2px 12px rgba(40,25,10,.12);display:grid;place-items:center}
 .pill:disabled{opacity:.4}
 .pill svg{width:22px;height:22px}
-#tip{position:fixed;top:calc(env(safe-area-inset-top) + 62px);left:10px;right:10px;margin:0 auto;max-width:520px;background:var(--ink);color:var(--bg);font-size:14px;border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center}
+#tip{position:fixed;top:calc(env(safe-area-inset-top) + 62px);left:10px;right:64px;z-index:4;margin:0 auto;max-width:520px;background:var(--ink);color:var(--bg);font-size:14px;border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center}
 #tip button{flex:none;border:0;background:var(--acc);color:var(--accink);border-radius:10px;min-height:36px;padding:0 12px;font-size:14px}
 #selbar{position:fixed;left:10px;right:10px;bottom:calc(var(--sh) + 10px);background:var(--panel);border-radius:16px;box-shadow:0 4px 24px rgba(40,25,10,.2);padding:10px;display:flex;flex-wrap:wrap;gap:6px}
-#selbar .info{flex:1 1 100%;display:flex;gap:8px;align-items:baseline;padding:0 4px 2px}
+#selbar .top{flex:1 1 100%;display:flex;gap:8px;align-items:center}
+#selbar .info{flex:1;display:flex;gap:2px 8px;align-items:baseline;padding:0 4px}
+#selbar .x{flex:none;border:0;background:none;color:var(--mute);font-size:14px;min-height:36px;padding:0 6px}
+#selbar .acts,#selbar .nudge{flex:1 1 100%;display:flex;gap:6px}
+#selbar .nudge span{font-size:13px;color:var(--mute);align-self:center;white-space:nowrap;padding:0 2px}
+#selbar .nudge .act{font-size:18px}#selbar .nudge .step{font-size:13px;flex:1.2}
+.act svg{width:15px;height:15px;vertical-align:-2px;margin-right:1px}
+#selbar .acts .act{white-space:nowrap;padding:0 2px;font-size:13.5px}
+.act.lk[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.act:disabled{opacity:.35}
+#selbar.locked .nudge{opacity:.4}
+#vctl{position:fixed;right:calc(env(safe-area-inset-right) + 10px);top:calc(env(safe-area-inset-top) + 64px);display:flex;flex-direction:column;gap:8px}
+#vctl .pill{font-size:20px;font-weight:500}#vctl #zfit{font-size:13px;font-weight:700}
+#vlock[aria-pressed=true]{background:var(--acc);color:#fff}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:14px;padding:9px 14px;border-radius:12px;max-width:calc(100% - 120px);text-align:center;z-index:6;pointer-events:none}
+.pi{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:4px 0}
+.pi.on .pn b{color:var(--acc)}
+.pn{flex:1;text-align:left;border:0;background:none;min-height:48px;padding:4px 2px;display:flex;flex-direction:column;justify-content:center}
+.pn b{font-weight:500;font-size:15px}.pn small{font-size:12.5px;color:var(--mute)}
+.lkb{flex:none;min-height:40px;border:1px solid var(--line);background:transparent;border-radius:10px;padding:0 10px;font-size:13px;font-weight:500;display:flex;align-items:center;gap:4px}
+.lkb svg{width:15px;height:15px}.lkb[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rh{font-size:13px;color:var(--mute);margin:14px 0 2px;font-weight:500}
 #selbar .info b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #selbar .info span{font-size:13px;color:var(--mute);white-space:nowrap;margin-left:auto}
 .act{flex:1 1 0;min-height:44px;border:0;border-radius:11px;background:var(--chip);font-size:14px;font-weight:500;padding:0 4px}
@@ -47,7 +68,7 @@ header .seg{margin-left:auto}
 #grab{border:0;background:transparent;height:22px;width:100%;display:grid;place-items:center;padding:0}
 #grab::before{content:"";width:42px;height:5px;border-radius:3px;background:var(--line)}
 .tabs{display:flex;gap:4px;padding:0 10px 8px}
-.tabs button{flex:1;min-height:44px;border:0;border-radius:12px;background:transparent;font-weight:500;color:var(--mute);font-size:15px;padding:0 4px;white-space:nowrap}
+.tabs button{flex:1;min-height:44px;border:0;border-radius:12px;background:transparent;font-weight:500;color:var(--mute);font-size:15px;padding:0 2px;white-space:nowrap}
 .tabs button.on{background:var(--chip);color:var(--ink)}
 .body{overflow-y:auto;padding:4px 14px 18px;height:min(46vh,460px);overscroll-behavior:contain}
 #sheet:not(.open) .body{display:none}
@@ -128,10 +149,8 @@ summary{cursor:pointer;font-weight:500;min-height:36px}
  .tabs{padding-top:10px}
  .body{height:auto;flex:1}
  #sheet:not(.open) .body{display:block}
- #selbar{right:422px;left:16px;bottom:16px;max-width:620px;flex-wrap:nowrap}
- #selbar .info{flex:2 1 auto;flex-direction:column;gap:0;align-self:center}
- #selbar .info span{margin:0}
- #selbar .act{padding:0 12px;flex:none}
+ #selbar{right:auto;left:16px;bottom:16px;width:min(560px,calc(100vw - 460px))}
+ #vctl{right:422px;top:76px}
  header{padding-right:420px}
  #modal{place-items:center}
  #modal .box{border-radius:20px}
@@ -149,22 +168,34 @@ summary{cursor:pointer;font-weight:500;min-height:36px}
  <button id="undo" class="pill" aria-label="되돌리기" title="되돌리기" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
 </header>
 
-<p id="tip" hidden><span>한 손가락으로 돌리고, 두 손가락으로 확대·이동해요. 가구는 꾹 눌러 끌면 옮겨지고, 방 이름을 누르면 그 방으로 가요.</span><button id="tipx">알겠어요</button></p>
+<p id="tip" hidden><span>가구는 한 번 눌러 고른 뒤 끌어서 옮겨요. ‘고정’한 가구는 움직이지 않고, 오른쪽 자물쇠를 누르면 화면도 고정돼요.</span><button id="tipx">알겠어요</button></p>
 
 <div id="selbar" hidden>
- <div class="info"><b id="sname"></b><span id="sdim"></span><small id="sfs"></small></div>
- <button class="act" data-a="rot" aria-label="90도 돌리기">↻ 90°</button>
- <button class="act" data-a="rot15" aria-label="15도 돌리기">↻ 15°</button>
- <button class="act" data-a="dup">복제</button>
- <button class="act" data-a="edit">크기·색</button>
- <button class="act del" data-a="del">삭제</button>
+ <div class="top"><div class="info"><b id="sname"></b><span id="sdim"></span><small id="sfs"></small></div><button class="x" id="sclose" aria-label="선택 해제">닫기</button></div>
+ <div class="acts">
+  <button class="act" data-a="rot" aria-label="90도 돌리기">↻ 90°</button>
+  <button class="act" data-a="rot15" aria-label="15도 돌리기">↻ 15°</button>
+  <button class="act" data-a="dup">복제</button>
+  <button class="act" data-a="edit" aria-label="크기·색 수정">수정</button>
+  <button class="act lk" data-a="lock" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>고정</span></button>
+  <button class="act del" data-a="del">삭제</button>
+ </div>
+ <div class="nudge"><span>미세 이동</span><button class="act" data-n="l" aria-label="왼쪽으로">←</button><button class="act" data-n="u" aria-label="앞으로">↑</button><button class="act" data-n="d" aria-label="뒤로">↓</button><button class="act" data-n="r" aria-label="오른쪽으로">→</button><button class="act step" id="nstep" aria-label="이동 간격">5cm</button></div>
 </div>
+<div id="vctl">
+ <button class="pill" id="zin" aria-label="확대" title="확대">+</button>
+ <button class="pill" id="zout" aria-label="축소" title="축소">−</button>
+ <button class="pill" id="zfit" aria-label="전체 보기" title="전체 보기">전체</button>
+ <button class="pill" id="vlock" aria-label="화면 고정" aria-pressed="false" title="화면 고정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
+</div>
+<div id="toast" role="status" hidden></div>
 
 <section id="sheet">
  <button id="grab" aria-label="패널 펼치기·접기"></button>
  <nav class="tabs" role="tablist">
-  <button data-t="cat" class="on" role="tab">가구 추가</button>
-  <button data-t="make" role="tab">직접 만들기</button>
+  <button data-t="cat" class="on" role="tab">추가</button>
+  <button data-t="list" role="tab">목록</button>
+  <button data-t="make" role="tab">만들기</button>
   <button data-t="fs" role="tab">풍수</button>
   <button data-t="set" role="tab">설정</button>
  </nav>
@@ -179,6 +210,12 @@ summary{cursor:pointer;font-weight:500;min-height:36px}
    <div id="shoplinks"></div>
   </div>
   <p class="note">IKEA 치수는 제품 정보 기준 참고값이고, ‘표준 규격’은 국내에서 흔한 크기예요. 사기 전에 실제 제품 페이지의 치수를 꼭 확인하세요.</p>
+ </div>
+
+ <div class="body" id="p-list" hidden>
+  <p class="note" style="margin-top:0">배치한 가구 전체 목록이에요. 이름을 누르면 그 가구로 이동하고, ‘고정’하면 눌러도 움직이지 않아요.</p>
+  <div class="btns"><button class="ghost" id="l-lockall">모두 고정</button><button class="ghost" id="l-unlockall">모두 풀기</button></div>
+  <div id="plist"></div>
  </div>
 
  <div class="body" id="p-make" hidden>
@@ -361,11 +398,11 @@ const COLORS=['#f2f0eb','#e9dfcf','#cfb08a','#b08a5e','#7f5f45','#3d3a36','#9aa7
 const uid=()=>Math.random().toString(36).slice(2,10);
 const num=(v,lo,hi,d)=>{v=+v;return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):d};
 const col=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#c8b8a0';
-const clean=o=>({id:String(o.id||uid()).slice(0,20),name:String(o.name||'가구').slice(0,40),brand:String(o.brand||'').slice(0,40),shape:SHAPES[o.shape]?o.shape:'box',w:num(o.w,5,800,100),d:num(o.d,1,800,50),h:num(o.h,1,300,80),color:col(o.color),x:num(o.x,-5,40,1),z:num(o.z,-5,40,1),r:num(o.r,-3600,3600,0),e:num(o.e,0,250,0)});
+const clean=o=>({id:String(o.id||uid()).slice(0,20),name:String(o.name||'가구').slice(0,40),brand:String(o.brand||'').slice(0,40),shape:SHAPES[o.shape]?o.shape:'box',w:num(o.w,5,800,100),d:num(o.d,1,800,50),h:num(o.h,1,300,80),color:col(o.color),x:num(o.x,-5,40,1),z:num(o.z,-5,40,1),r:num(o.r,-3600,3600,0),e:num(o.e,0,250,0),lock:!!o.lock});
 let custom=Array.isArray(saved.custom)?saved.custom.map(c=>({...clean(c),cat:'mine',mine:1})):[];
 let items=[],sel=null,hist=[];
-let opt={tall:!!saved.tall,snap:saved.snap!==false,labels:saved.labels!==false,face:[0,45,90,135,180,225,270,315].includes(+saved.face)?+saved.face:180,light:num(saved.light,40,140,80)};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({v:1,S,items,custom:custom.map(({cat,mine,...c})=>c),...opt}))}catch(e){}if(typeof fsUpdate==='function')fsUpdate()};
+let opt={tall:!!saved.tall,snap:saved.snap!==false,labels:saved.labels!==false,face:[0,45,90,135,180,225,270,315].includes(+saved.face)?+saved.face:180,light:num(saved.light,40,140,80),vlock:!!saved.vlock};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({v:1,S,items,custom:custom.map(({cat,mine,...c})=>c),...opt}))}catch(e){}if(typeof fsUpdate==='function')fsUpdate();if(typeof renderList==='function')renderList()};
 const byId=id=>items.find(i=>i.id===id);
 const findCat=n=>CAT.find(c=>c.name===n);
 function sample(){
@@ -463,7 +500,7 @@ function draw(it){const old=groups.get(it.id);if(old){itemsG.remove(old);old.tra
 function place(g,it){g.position.set(it.x,it.e/100+(it.shape==='rug'?.006:0),it.z);g.rotation.y=-it.r*Math.PI/180}
 function drawAll(){groups.forEach(g=>itemsG.remove(g));groups.clear();items.forEach(draw)}
 const selBox=new THREE.LineSegments(new THREE.EdgesGeometry(BOX),new THREE.LineBasicMaterial({color:0xd0601c}));selBox.visible=false;scene.add(selBox);
-function updSelBox(){const it=sel&&byId(sel),g=sel&&groups.get(sel);selBox.visible=!!g;if(!g)return;selBox.scale.set(it.w/100+.03,Math.max(it.h/100,.02)+.02,it.d/100+.03);selBox.position.set(g.position.x,g.position.y+it.h/200,g.position.z);selBox.rotation.y=g.rotation.y}
+function updSelBox(){const it=sel&&byId(sel),g=sel&&groups.get(sel);selBox.visible=!!g;if(!g)return;selBox.material.color.set(it.lock?0x6b6b6b:0xd0601c);selBox.scale.set(it.w/100+.03,Math.max(it.h/100,.02)+.02,it.d/100+.03);selBox.position.set(g.position.x,g.position.y+it.h/200,g.position.z);selBox.rotation.y=g.rotation.y}
 
 /* ---------- 카메라 ---------- */
 let tw=null;const RM=matchMedia('(prefers-reduced-motion: reduce)');
@@ -491,17 +528,17 @@ const ptrs=new Set();let drag=null,down=null;
 stage.addEventListener('pointerdown',e=>{ptrs.add(e.pointerId);if(e.target!==canvas)return;
  if(ptrs.size>1){if(drag){finishDrag();}down=null;return}
  const id=pick(e);down={x:e.clientX,y:e.clientY,id};
- if(id){select(id);const it=byId(id),p=floorAt(e);if(p){drag={id,pid:e.pointerId,ox:it.x-p.x,oz:it.z-p.z,moved:false,before:JSON.stringify(items)};controls.enabled=false}}
+ if(id&&id===sel){const it=byId(id);if(it.lock){down.locked=1;return}const p=floorAt(e);if(p){drag={id,pid:e.pointerId,ox:it.x-p.x,oz:it.z-p.z,moved:false,before:JSON.stringify(items)};controls.enabled=false}}
 },true);
 addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.pid)return;if(!drag.moved&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<5)return;const p=floorAt(e);if(!p)return;const it=byId(drag.id);if(!it)return;
  let x=p.x+drag.ox,z=p.z+drag.oz;if(opt.snap){x=Math.round(x*20)/20;z=Math.round(z*20)/20}it.x=Math.min(HW(),Math.max(0,x));it.z=Math.min(HD(),Math.max(0,z));drag.moved=true;place(groups.get(it.id),it);fsI=fsItems();fsSel();needs=true});
 function finishDrag(){if(drag.moved){pushHist(drag.before);save();selText()}drag=null;controls.enabled=true}
 function up(e){ptrs.delete(e.pointerId);if(drag&&e.pointerId===drag.pid){finishDrag();down=null;return}
- if(down&&!down.id&&e.type==='pointerup'&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<6&&e.target===canvas)select(null);down=null}
+ if(down&&e.type==='pointerup'&&e.target===canvas){const mv=Math.hypot(e.clientX-down.x,e.clientY-down.y);if(mv<6){if(down.id&&down.id!==sel)select(down.id);else if(!down.id)select(null)}else if(down.locked)toast('고정된 가구라 움직이지 않아요. 옮기려면 ‘고정’을 풀어 주세요.')}down=null}
 addEventListener('pointerup',up);addEventListener('pointercancel',up);
 
-function select(id){sel=id;const it=id&&byId(id);$('#selbar').hidden=!it;if(it)selText();if(typeof fsSel==='function'&&fsI)fsSel();updSelBox();needs=true}
-function selText(){const it=byId(sel);if(!it)return;$('#sname').textContent=it.name;$('#sdim').textContent=`${+it.w.toFixed(1)}×${+it.d.toFixed(1)}×${+it.h.toFixed(1)}cm`}
+function select(id){sel=id;const it=id&&byId(id);$('#selbar').hidden=!it;if(it)selText();if(typeof renderList==='function')renderList();if(typeof fsSel==='function'&&fsI)fsSel();updSelBox();needs=true}
+function selText(){const it=byId(sel);if(!it)return;const L=!!it.lock,sb=$('#selbar');sb.classList.toggle('locked',L);sb.querySelector('[data-a=lock]').setAttribute('aria-pressed',L);sb.querySelector('[data-a=lock] span').textContent=L?'풀기':'고정';sb.querySelectorAll('[data-a=rot],[data-a=rot15],[data-a=edit],[data-a=del],[data-n]').forEach(b=>b.disabled=L);$('#sname').textContent=(L?'[고정] ':'')+it.name;$('#sdim').textContent=`${+it.w.toFixed(1)}×${+it.d.toFixed(1)}×${+it.h.toFixed(1)}cm`}
 function pushHist(s){hist.push(s);if(hist.length>80)hist.shift();$('#undo').disabled=false}
 function change(fn){const b=JSON.stringify(items);fn();pushHist(b);save()}
 $('#undo').onclick=()=>{const s=hist.pop();if(!s)return;items=JSON.parse(s);drawAll();if(sel&&!byId(sel))sel=null;select(sel);$('#undo').disabled=!hist.length;save()};
@@ -512,11 +549,13 @@ $('#selbar').addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.
  if(a==='dup'){const c=clean({...it,id:uid(),x:Math.min(HW(),it.x+.3),z:Math.min(HD(),it.z+.3)});change(()=>items.push(c));draw(c);select(c.id);return}
  if(a==='del'){change(()=>{items=items.filter(i=>i!==it)});const g=groups.get(it.id);itemsG.remove(g);groups.delete(it.id);select(null);return}
  if(a==='edit'){openEdit(it);return}
+ if(a==='lock'){change(()=>{it.lock=!it.lock});selText();toast(it.lock?'고정했어요. 이제 눌러도 움직이지 않아요.':'고정을 풀었어요. 끌어서 옮길 수 있어요.')}
  updSelBox();needs=true});
+$('#sclose').onclick=()=>select(null);
 addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||!$('#modal').hidden)return;
  if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();$('#undo').click();return}
  if(!sel)return;const m={Delete:'del',Backspace:'del',r:'rot',R:'rot'}[e.key];if(m){e.preventDefault();$(`#selbar [data-a=${m}]`).click();return}
- const st=e.shiftKey?.01:.05,dx={ArrowLeft:-st,ArrowRight:st}[e.key]||0,dz={ArrowUp:-st,ArrowDown:st}[e.key]||0;if(dx||dz){e.preventDefault();const it=byId(sel);change(()=>{it.x+=dx;it.z+=dz});place(groups.get(sel),it);updSelBox();needs=true}});
+ const st=e.shiftKey?.01:.05,dx={ArrowLeft:-st,ArrowRight:st}[e.key]||0,dz={ArrowUp:-st,ArrowDown:st}[e.key]||0;if(dx||dz){e.preventDefault();const it=byId(sel);if(it.lock)return;change(()=>{it.x+=dx;it.z+=dz});place(groups.get(sel),it);updSelBox();needs=true}});
 
 /* ---------- 색상 선택 ---------- */
 function swatches(el,val){el.innerHTML=COLORS.map(c=>`<button type="button" class="sw${c===val?' on':''}" data-c="${c}" style="background:${c}" aria-label="색 ${c}"></button>`).join('')+`<input type="color" value="${col(val)}" aria-label="다른 색 고르기">`;el.dataset.v=col(val);
@@ -561,7 +600,7 @@ let activeTab='cat';
 function sheetOpen(v){sheet.classList.toggle('open',v);needs=true}
 $('#grab').onclick=()=>sheetOpen(!sheet.classList.contains('open'));
 $$('.tabs button').forEach(b=>b.onclick=()=>{const same=b.classList.contains('on');if(same&&innerWidth<900){sheetOpen(!sheet.classList.contains('open'));return}
- $$('.tabs button').forEach(x=>x.classList.toggle('on',x===b));activeTab=b.dataset.t;['cat','make','fs','set'].forEach(t=>$('#p-'+t).hidden=t!==b.dataset.t);sheetOpen(true);needs=true});
+ $$('.tabs button').forEach(x=>x.classList.toggle('on',x===b));activeTab=b.dataset.t;['cat','list','make','fs','set'].forEach(t=>$('#p-'+t).hidden=t!==b.dataset.t);sheetOpen(true);needs=true});
 new ResizeObserver(()=>document.documentElement.style.setProperty('--sh',(innerWidth<900?sheet.offsetHeight:0)+'px')).observe(sheet);
 
 /* ---------- 설정 ---------- */
@@ -664,20 +703,47 @@ function placeMarks(){marksEl.hidden=!fsOn();if(marksEl.hidden)return;const r=ca
  put(marksEl.querySelector('.cen'),mx(CEN.x),.1,mz(CEN.y));
  const a=(-(+opt.face+180))*Math.PI/180,R0=Math.max(HW(),HD())/2+.9;put(marksEl.querySelector('.nor'),HW()/2+Math.sin(a)*R0,.1,HD()/2-Math.cos(a)*R0)}
 marksEl.addEventListener('click',e=>{const b=e.target.closest('button.mk');if(b)select(b.dataset.id)});
-$('#fs-items').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;const it=byId(b.dataset.id);if(!it)return;select(it.id);if(innerWidth<900)sheetOpen(false);const c=new THREE.Vector3(it.x,0,it.z);fly(c.clone().add(new THREE.Vector3(0,5.6,4.6)),c)});
+$('#fs-items').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;const it=byId(b.dataset.id);if(!it)return;select(it.id);if(innerWidth<900)sheetOpen(false);const c=new THREE.Vector3(it.x,0,it.z);fly(c.clone().add(innerWidth<900?new THREE.Vector3(0,8,6.4):new THREE.Vector3(0,5.6,4.6)),c.clone().add(new THREE.Vector3(0,0,innerWidth<900?1.2:0)))});
 $('#fs-face').innerHTML=FACES.map(([n,v])=>`<option value="${v}">${n}${v===180?' (기본)':''}</option>`).join('');$('#fs-face').value=String(opt.face);
 $('#fs-face').onchange=e=>{opt.face=+e.target.value;save()};
 $('#fs-apply').onclick=()=>{change(()=>{items=sample()});drawAll();select(null);$('#fs-msg').textContent='풍수 추천 배치를 적용했어요. 되돌리기(↶)로 취소할 수 있어요.'};
 
+/* ---------- 보기·편집 도구 ---------- */
+const toastEl=$('#toast');function toast(t){toastEl.textContent=t;toastEl.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>toastEl.hidden=true,2400)}
+function zoom(f){const t=controls.target.clone(),v=camera.position.clone().sub(t).multiplyScalar(f),L=v.length();if(L<controls.minDistance||L>controls.maxDistance)return;fly(t.clone().add(v),t)}
+$('#zin').onclick=()=>zoom(.75);$('#zout').onclick=()=>zoom(1.33);$('#zfit').onclick=()=>home();
+function setVLock(on,say){opt.vlock=on;controls.enableRotate=!on;controls.enablePan=!on;$('#vlock').setAttribute('aria-pressed',on);if(say)toast(on?'화면을 고정했어요. 확대·축소만 돼요.':'화면 고정을 풀었어요.')}
+$('#vlock').onclick=()=>{setVLock(!opt.vlock,1);save()};
+let nstep=5;$('#nstep').onclick=()=>{nstep=nstep===5?10:nstep===10?1:5;$('#nstep').textContent=nstep+'cm'};
+function nudgeOnce(k){const it=byId(sel);if(!it||it.lock)return;const f=new THREE.Vector3();camera.getWorldDirection(f);f.y=0;if(f.lengthSq()<1e-9)f.set(0,0,-1);
+ const ax=Math.abs(f.x)>Math.abs(f.z)?new THREE.Vector3(Math.sign(f.x),0,0):new THREE.Vector3(0,0,Math.sign(f.z)),rt=new THREE.Vector3(-ax.z,0,ax.x);
+ const v={u:ax,d:ax.clone().negate(),r:rt,l:rt.clone().negate()}[k],st=nstep/100;it.x=Math.min(HW(),Math.max(0,it.x+v.x*st));it.z=Math.min(HD(),Math.max(0,it.z+v.z*st));place(groups.get(it.id),it);updSelBox();fsI=fsItems();fsSel();needs=true}
+let hold=null;
+$('#selbar').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-n]');if(!b||b.disabled)return;e.preventDefault();const before=JSON.stringify(items);nudgeOnce(b.dataset.n);
+ hold={before,used:1,t:setTimeout(function rep(){nudgeOnce(b.dataset.n);hold.t=setTimeout(rep,70)},380)}});
+function endHold(){if(!hold)return;clearTimeout(hold.t);pushHist(hold.before);save();hold.done=1;setTimeout(()=>hold=null,0)}
+addEventListener('pointerup',endHold);addEventListener('pointercancel',endHold);
+$('#selbar').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b||hold)return;const before=JSON.stringify(items);nudgeOnce(b.dataset.n);pushHist(before);save()});
+const RO=LABELS.map(l=>l[0]);
+function renderList(){const el=$('#plist');if(!el)return;if(!items.length){el.innerHTML='<p class="note">아직 배치한 가구가 없어요. ‘추가’ 탭에서 골라 보세요.</p>';return}
+ const by={};items.forEach(it=>{const r=roomAt(it.x,it.z)||'거실·복도';(by[r]=by[r]||[]).push(it)});
+ el.innerHTML=Object.keys(by).sort((a,b)=>(RO.indexOf(a)+99)%99-(RO.indexOf(b)+99)%99).map(r=>`<p class="rh">${esc(r)} · ${by[r].length}개</p>`+by[r].map(it=>`<div class="pi${it.id===sel?' on':''}"><button class="pn" data-go="${esc(it.id)}"><b>${esc(it.name)}</b><small>${+it.w.toFixed(1)}×${+it.d.toFixed(1)}×${+it.h.toFixed(1)}cm</small></button><button class="lkb" data-lk="${esc(it.id)}" aria-pressed="${!!it.lock}">${LOCKSVG}${it.lock?'고정됨':'고정'}</button></div>`).join('')).join('')}
+const LOCKSVG=$('#vlock').innerHTML;
+$('#plist').addEventListener('click',e=>{const g=e.target.closest('[data-go]'),k=e.target.closest('[data-lk]');
+ if(k){const it=byId(k.dataset.lk);if(!it)return;change(()=>{it.lock=!it.lock});if(sel===it.id){selText();updSelBox()}return}
+ if(g){const it=byId(g.dataset.go);if(!it)return;select(it.id);if(innerWidth<900)sheetOpen(false);const c=new THREE.Vector3(it.x,0,it.z);fly(c.clone().add(innerWidth<900?new THREE.Vector3(0,8,6.4):new THREE.Vector3(0,5.6,4.6)),c.clone().add(new THREE.Vector3(0,0,innerWidth<900?1.2:0)))}});
+$('#l-lockall').onclick=()=>{change(()=>items.forEach(i=>i.lock=true));selText();updSelBox();toast(`가구 ${items.length}개를 모두 고정했어요.`)};
+$('#l-unlockall').onclick=()=>{change(()=>items.forEach(i=>i.lock=false));selText();updSelBox();toast('모든 가구의 고정을 풀었어요.')};
+
 /* ---------- 시작 ---------- */
 $('#v3d').onclick=()=>home('3d');$('#vtop').onclick=()=>home('top');
-let tipSeen=false;try{tipSeen=!!localStorage.getItem(KEY+'-tip')}catch(e){}
-$('#tip').hidden=tipSeen;$('#tipx').onclick=()=>{$('#tip').hidden=true;try{localStorage.setItem(KEY+'-tip','1')}catch(e){}};
+let tipSeen=false;try{tipSeen=!!localStorage.getItem(KEY+'-tip2')}catch(e){}
+$('#tip').hidden=tipSeen;$('#tipx').onclick=()=>{$('#tip').hidden=true;try{localStorage.setItem(KEY+'-tip2','1')}catch(e){}};
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;const o=PANEL()/2;if(o)camera.setViewOffset(w,h,o,0,w,h);else camera.clearViewOffset();camera.updateProjectionMatrix();needs=true}
 new ResizeObserver(resize).observe(stage);resize();
 new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',theme);theme();
 controls.addEventListener('change',()=>needs=true);
-setLight();buildHouse();drawAll();renderCat();renderMine();syncSet();fsUpdate();
+setLight();setVLock(opt.vlock);buildHouse();drawAll();renderCat();renderMine();syncSet();fsUpdate();renderList();
 {const c=new THREE.Vector3(HW()/2,0,HD()/2),dist=fitDist(HW(),HD());const k=PANEL()?1.12:.92;camera.position.set(c.x,dist*.79*k,c.z+dist*.61*k);controls.target.copy(c).add(new THREE.Vector3(0,0,1.4))}
 $('#loading').remove();
 function loop(now){requestAnimationFrame(loop);
