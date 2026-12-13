@@ -1,0 +1,9 @@
+# 용량이 크거나 다시 만들 수 있는 파일은 git에 올리지 않음
+.venv/
+models/
+work/*
+!work/.gitkeep
+fonts/*.ttc
+# 원본 영상은 용량이 커서 git에 올리지 않음 (폴더만 유지)
+input/*
+!input/.gitkeep

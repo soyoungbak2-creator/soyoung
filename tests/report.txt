@@ -1,0 +1,16 @@
+[글자 포함 검사] Noto Sans CJK SC: 모든 글자 있음
+[글자 포함 검사] Noto Sans CJK KR: 모든 글자 있음
+[렌더링 ASS] 종료코드 0 -> tests/test_zh_ko_ass.mp4
+    사용 폰트 fontselect: (Noto Sans CJK KR, 700, 0) -> NotoSansCJKkr-Bold, 1, NotoSansCJKkr-Bold
+    사용 폰트 fontselect: (Noto Sans CJK SC, 700, 0) -> NotoSansCJKsc-Bold, 2, NotoSansCJKsc-Bold
+[렌더링 SRT] 종료코드 0 -> tests/test_zh_ko_srt.mp4
+    사용 폰트 fontselect: (Noto Sans CJK SC, 700, 0) -> NotoSansCJKsc-Bold, 2, NotoSansCJKsc-Bold
+[렌더링 배경(자막 없음)] 종료코드 0 -> tests/frames/_background.mp4
+[ffprobe ASS] h264 1080x1920 yuv420p 30/1fps, 오디오 aac, 길이 3.000s -> 정상
+[ffprobe SRT] h264 1080x1920 yuv420p 30/1fps, 오디오 aac, 길이 3.000s -> 정상
+[프레임 ASS 0.5s] tests/frames/ass_0.5s.png: 글자 픽셀 위(중국어) 13.8%, 아래(한국어) 6.6% -> 글자 그려짐
+[프레임 SRT 0.5s] tests/frames/srt_0.5s.png: 글자 픽셀 아래 자막 영역 16.7% -> 글자 그려짐
+[프레임 ASS 2.5s] tests/frames/ass_2.5s.png: 글자 픽셀 위(중국어) 13.2%, 아래(한국어) 10.2% -> 글자 그려짐
+[프레임 SRT 2.5s] tests/frames/srt_2.5s.png: 글자 픽셀 아래 자막 영역 16.4% -> 글자 그려짐
+
+종합 결과: 통과 (자막 렌더링 환경 정상)
