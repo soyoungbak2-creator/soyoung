@@ -106,7 +106,7 @@ label input,label select{margin-top:4px;color:var(--ink)}
 .row{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-top:12px}
 .row .seg{box-shadow:none;background:var(--chip)}
 .tog{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;min-height:44px;margin:6px 0 0}
-.inline{display:flex;gap:8px}
+.inline{display:flex;gap:8px}.inline .ghost{white-space:nowrap;flex:none}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 #mine{margin-top:10px}
 .mi{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
@@ -321,7 +321,7 @@ const mx=x=>(x-OX)*S,mz=y=>(y-OY)*S,HW=()=>PW*S,HD=()=>PH*S;
 const FLOORS=[[180,425,500,520,'wood'],[500,245,850,820,'wood'],[565,80,850,245,'wood'],[37,520,278,820,'oak'],[278,520,500,820,'oak'],[850,420,1168,712,'oak'],[180,282,330,425,'tile'],[330,245,500,425,'oak'],[37,340,180,520,'bath'],[850,282,1045,420,'bath'],[1045,282,1168,420,'oak'],[370,80,565,245,'tile'],[850,712,1055,820,'tile'],[1055,712,1168,820,'tile'],[850,80,1168,282,'tile']];
 const LABELS=[['거실',500,425,850,820,1,675,540],['주방·식당',565,80,850,300,0],['침실 3',37,520,278,820,1,157,640],['침실 2',278,520,500,820,1,365,640],['안방',850,420,1168,712,1,925,470],['현관',180,282,330,425,0],['팬트리',330,245,500,425,0],['욕실',37,340,180,520,0],['욕실 2',850,282,1045,420,0],['드레스룸',1045,282,1168,420,0],['발코니',370,80,565,245,0],['발코니',850,712,1055,820,0],['창고',1055,712,1168,820,0],['실외기실',850,80,1168,282,0]];
 const EXT=[[37,820,1168,820,[[105,220,'w'],[330,440,'w'],[565,790,'w'],[915,1045,'w'],[1075,1135,'w']]],[37,282,37,820],[37,282,305,282,[[225,280,'d']]],[305,80,305,282],[305,80,1168,80,[[390,455,'w'],[625,755,'w'],[885,965,'w'],[1040,1115,'w']]],[1168,80,1168,820]];
-const INT=[[37,520,278,520,[[218,266,'d']]],[278,520,500,520,[[436,484,'d']]],[278,520,278,820],[500,520,500,820],[180,282,180,520,[[458,512,'d']]],[37,340,180,340],[330,282,330,425,[[330,395,'d']]],[330,425,500,425,[[385,445,'w']]],[500,245,500,425],[370,245,565,245],[565,80,565,245,[[178,240,'d']]],[850,80,850,820,[[428,482,'d']]],[850,282,1168,282,[[1050,1110,'d']]],[1000,80,1000,282,[[170,270,'o']]],[1045,282,1045,420],[850,420,1168,420,[[980,1040,'d'],[1045,1130,'o']]],[850,712,1168,712,[[905,1045,'d']]],[1055,712,1055,820,[[725,780,'d']]]];
+const INT=[[37,520,278,520,[[218,266,'d']]],[278,520,500,520,[[436,484,'d']]],[278,520,278,820],[500,520,500,820],[180,282,180,520,[[458,512,'d']]],[37,340,180,340],[330,282,330,425,[[330,395,'d']]],[330,425,500,425,[[385,445,'w']]],[500,245,500,425],[370,245,565,245],[565,80,565,245,[[178,240,'d']]],[850,80,850,820,[[428,482,'d']]],[850,282,1168,282,[[1050,1110,'d']]],[1000,80,1000,282,[[170,270,'o']]],[1045,282,1045,420,[[350,410,'d']]],[850,420,1168,420,[[1045,1130,'g']]],[212,425,330,425,[[212,330,'g']]],[850,712,1168,712,[[905,1045,'d']]],[1055,712,1055,820,[[725,780,'d']]]];
 const BLOCKS=[[305,80,370,282,2.3,'#e7e0d5'],[37,282,180,340,2.3,'#e7e0d5'],[565,80,850,140,.9,'#ece7df'],[790,140,850,250,.9,'#ece7df'],[620,92,680,130,.905,'#2f2f31'],[700,92,760,130,.905,'#b7bec2'],[783,250,850,420,2.2,'#ddd6cb'],[500,248,693,292,.9,'#d6c6ae'],[180,282,212,425,2.2,'#e7e0d5'],[1130,282,1168,420,2.2,'#e7e0d5'],[855,170,997,282,2.2,'#e7e0d5'],[42,345,165,398,.55,'#fbfbfb'],[45,470,85,512,.42,'#fbfbfb'],[45,410,85,450,.85,'#fbfbfb'],[1000,290,1040,330,.42,'#fbfbfb'],[935,290,975,325,.85,'#fbfbfb']];
 
 /* ---------- 가구 목록 ---------- */
@@ -445,20 +445,20 @@ function tex(kind){const c=document.createElement('canvas');c.width=c.height=256
  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t}
 const TEX={wood:tex('wood'),oak:tex('oak'),tile:tex('tile'),bath:tex('bath')};
 const WALLM=[...Array(6)].map((_,i)=>new THREE.MeshStandardMaterial({color:i===2?0x3e352d:0xd9d2c7,roughness:.95}));
-const GLASS=new THREE.MeshStandardMaterial({color:0xa9d2e2,transparent:true,opacity:.35,roughness:.1});
+const GLASS=new THREE.MeshStandardMaterial({color:0xa9d2e2,transparent:true,opacity:.35,roughness:.1}),GLASS2=new THREE.MeshStandardMaterial({color:0xd6e6ea,transparent:true,opacity:.5,roughness:.3}),FRAME=new THREE.MeshStandardMaterial({color:0x3a3129,roughness:.6});
 
 let house=new THREE.Group();scene.add(house);
 function buildHouse(){
- scene.remove(house);house.traverse(o=>{if(o.geometry&&o.geometry!==BOX)o.geometry.dispose();if(o.material&&o.material.map)o.material.dispose()});
+ scene.remove(house);house.traverse(o=>{if(o.geometry&&o.geometry!==BOX)o.geometry.dispose();if(o.material&&!Array.isArray(o.material)&&o.material.map)o.material.dispose()});
  house=new THREE.Group();scene.add(house);
  const H=opt.tall?2.3:1.0;
  FLOORS.forEach((f,i)=>{const[x1,y1,x2,y2,k]=f,w=(x2-x1)*S,d=(y2-y1)*S;const t=TEX[k].clone();t.needsUpdate=true;t.repeat.set(w,d);
   const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshStandardMaterial({map:t,roughness:.9}));m.rotation.x=-Math.PI/2;m.position.set(mx((x1+x2)/2),.002+i*.0005,mz((y1+y2)/2));m.receiveShadow=true;house.add(m)});
  const wall=(s,t)=>{const[x1,y1,x2,y2,ops=[]]=s,hor=y1===y2,ex=t/2/S,c=hor?y1:x1;const a0=Math.min(hor?x1:y1,hor?x2:y2)-ex,a1=Math.max(hor?x1:y1,hor?x2:y2)+ex;
-  const piece=(a,b,y0,y1,gl)=>{y1=Math.min(y1,H);if(y1-y0<.01||b-a<.5)return;const L=(b-a)*S,th=gl?.02:t,m=new THREE.Mesh(BOX,gl?GLASS:WALLM);
+  const piece=(a,b,y0,y1,gl)=>{y1=Math.min(y1,H);if(y1-y0<.01||b-a<.5)return;const L=(b-a)*S,th=gl===3?.05:gl?.02:t,m=new THREE.Mesh(BOX,[WALLM,GLASS,GLASS2,FRAME][gl||0]);
    if(hor){m.scale.set(L,y1-y0,th);m.position.set(mx((a+b)/2),(y0+y1)/2,mz(c))}else{m.scale.set(th,y1-y0,L);m.position.set(mx(c),(y0+y1)/2,mz((a+b)/2))}
-   if(!gl){m.castShadow=m.receiveShadow=true}house.add(m)};
-  let cur=a0;for(const[o1,o2,ty]of[...ops].sort((p,q)=>p[0]-q[0])){piece(cur,o1,0,H);if(ty==='d')piece(o1,o2,2.1,H);if(ty==='w'){piece(o1,o2,0,.9);piece(o1,o2,2.1,H);piece(o1,o2,.9,2.1,1)}cur=o2}piece(cur,a1,0,H)};
+   if(!gl||gl===3){m.castShadow=m.receiveShadow=true}house.add(m)};
+  let cur=a0;for(const[o1,o2,ty]of[...ops].sort((p,q)=>p[0]-q[0])){piece(cur,o1,0,H);if(ty==='d')piece(o1,o2,2.1,H);if(ty==='w'){piece(o1,o2,0,.9);piece(o1,o2,2.1,H);piece(o1,o2,.9,2.1,1)}if(ty==='g'){const m=(o1+o2)/2;piece(o1,o2,2.1,H);piece(o1,o2,0,2.1,2);piece(o1,o1+3,0,2.1,3);piece(o2-3,o2,0,2.1,3);piece(m-1.5,m+1.5,0,2.1,3);piece(o1,o2,2.06,2.1,3);piece(o1,o2,0,.04,3)}cur=o2}piece(cur,a1,0,H)};
  EXT.forEach(s=>wall(s,.2));INT.forEach(s=>wall(s,.12));
  BLOCKS.forEach(([x1,y1,x2,y2,h,c])=>{const m=new THREE.Mesh(BOX,mat(c));const hh=Math.min(h,H);m.scale.set((x2-x1)*S,hh,(y2-y1)*S);m.position.set(mx((x1+x2)/2),hh/2,mz((y1+y2)/2));m.castShadow=m.receiveShadow=true;house.add(m)});
  sun.position.set(HW()/2+6,14,HD()/2+9);sun.target.position.set(HW()/2,0,HD()/2);
@@ -622,7 +622,7 @@ const DIRS=['북','북동','동','남동','남','남서','서','북서'],EASTG=n
 const FACES=[['남',180],['남동',135],['남서',225],['동',90],['서',270],['북동',45],['북서',315],['북',0]];
 const dirOf=deg=>DIRS[Math.round((((deg%360)+360)%360)/45)%8];
 const bearing=(dx,dz)=>(Math.atan2(dx,-dz)*180/Math.PI+(+opt.face+180)+720)%360;
-const DOORS=[{n:'현관문',x:252,y:282,room:'현관'},{n:'팬트리 문',x:330,y:362,room:'현관'},{n:'방문',x:242,y:520,room:'침실 3'},{n:'방문',x:460,y:520,room:'침실 2'},{n:'욕실 문',x:180,y:485,room:'욕실'},{n:'방문',x:850,y:455,room:'안방'},{n:'욕실 문',x:1010,y:420,room:'안방'},{n:'드레스룸 입구',x:1088,y:420,room:'안방'},{n:'발코니 문',x:975,y:712,room:'안방'}];
+const DOORS=[{n:'현관문',x:252,y:282,room:'현관'},{n:'팬트리 문',x:330,y:362,room:'현관'},{n:'방문',x:242,y:520,room:'침실 3'},{n:'방문',x:460,y:520,room:'침실 2'},{n:'욕실 문',x:180,y:485,room:'욕실'},{n:'방문',x:850,y:455,room:'안방'},{n:'욕실 문',x:1045,y:380,room:'드레스룸'},{n:'드레스룸 중문',x:1088,y:420,room:'안방'},{n:'현관 중문',x:271,y:425,room:'현관'},{n:'발코니 문',x:975,y:712,room:'안방'}];
 const PIECES=(()=>{const out=[];for(const s of [...EXT,...INT]){const[x1,y1,x2,y2,ops=[]]=s,hor=y1===y2,c=hor?y1:x1,a1=Math.max(hor?x1:y1,hor?x2:y2);let cur=Math.min(hor?x1:y1,hor?x2:y2);
  for(const[o1,o2,ty]of[...ops].sort((p,q)=>p[0]-q[0])){if(o1>cur)out.push({hor,c,a:cur,b:o1,k:'wall'});if(ty==='w')out.push({hor,c,a:o1,b:o2,k:'win'});cur=o2}if(a1>cur)out.push({hor,c,a:cur,b:a1,k:'wall'})}return out})();
 const CEN=(()=>{let A=0,X=0,Y=0;FLOORS.forEach(([x1,y1,x2,y2])=>{const a=(x2-x1)*(y2-y1);A+=a;X+=a*(x1+x2)/2;Y+=a*(y1+y2)/2});return{x:X/A,y:Y/A}})();
@@ -642,7 +642,8 @@ function fsPlan(){const r=[],face=dirOf(+opt.face);
   R('warn','동사택·서사택이 섞여 있어요',`집 중심에서 현관 ${a}(${G[0]}), 안방 ${b}(${G[1]}), 주방 ${c}(${G[2]}). 양택삼요에서는 세 곳이 한 무리(동사택: 북·동·남동·남 / 서사택: 북서·서·남서·북동)일 때 좋다고 봐요. 아파트는 대부분 섞여 있어서 크게 걱정할 일은 아니에요.`,`구조는 바꿀 수 없으니 자주 쓰는 침대 머리와 책상을 안방 쪽 무리(${G[1]}) 방위로 두는 식으로 보완해요.`));
  const cr=roomPx(CEN.x,CEN.y)||'거실';
  r.push(['욕실','안방 욕실','욕실 2'].includes(cr)?R('warn',`집 중심이 ${cr}에 있어요`,'집 한가운데에 물 쓰는 곳이 있으면 좋지 않다고 봐요.','욕실 문을 늘 닫고 환기를 잘 해 주세요.'):R('good',`집 중심이 ${cr}에 있어요`,'가족이 모이는 거실이 집 한가운데에 있어 기운이 고르게 퍼지는 구조로 봐요.'));
- r.push(R('warn','현관문과 침실 3 방문이 일직선이에요','현관에서 들어온 기운이 복도를 지나 방으로 곧장 들이친다고 봐요. 실제로도 현관에서 방 안이 들여다보여요.','현관 중문을 달거나, 현관 끝에 파티션·키 큰 화분을 두세요. 침실 3 방문은 닫아 두는 게 좋아요.',1));
+ r.push(R('good','현관 중문이 현관문과 침실 3 방문 사이를 막아줘요','현관문과 침실 3 방문이 일직선이라 원래는 주의할 자리인데, 중문이 있어서 들어온 기운이 방으로 곧장 들이치지 않아요. 중문은 이런 구조에서 풍수가 가장 먼저 권하는 보완책이에요. 실제로도 외풍·소음·냄새를 막아줘요.','중문은 되도록 닫아 두고, 유리라면 불투명 필름이나 커튼으로 시선을 한 번 더 가리면 더 좋아요.',1));
+ r.push(R('good','안방 욕실 문이 침대가 아닌 드레스룸 쪽을 봐요','욕실 문이 침대를 바로 보면 물 기운과 습기가 잠자리로 온다고 해서 피하는데, 이 집은 드레스룸 쪽으로 나 있고 드레스룸 입구에 중문까지 있어 침실과 한 번 더 나뉘어요.','대신 욕실 습기가 드레스룸 옷으로 가기 쉬워요. 샤워 뒤 환풍기를 충분히 돌리고 드레스룸에 제습제를 두세요.',1));
  r.push(R('good','현관에서 거실 창이 바로 보이지 않아요','현관문과 거실 창이 일직선이면 들어온 기운이 그대로 빠져나간다고 하는데, 이 집은 현관이 옆으로 비켜 있어요.'));
  r.push(R('good','현관 정면에 욕실이 없어요','욕실 문이 복도 옆으로 나 있어 현관에서 정면으로 보이지 않아요.','현관과 가까우니 욕실 문은 닫아 두세요.'));
  r.push(R('good','안방이 집 안쪽 깊은 곳에 있어요','현관에서 가장 먼 곳에 안방이 있어 조용하고 안정적인 자리로 봐요. 드레스룸과 욕실이 딸려 있어요.','',1));
