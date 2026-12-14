@@ -21,7 +21,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 #stage{position:fixed;inset:0}
 #c{display:block;width:100%;height:100%;touch-action:none;outline:none}
 #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.lb{position:absolute;left:0;top:0;border:0;padding:2px 7px;border-radius:7px;background:rgba(255,251,244,.72);color:#3b3026;font-size:11.5px;line-height:1.25;white-space:nowrap;pointer-events:auto;box-shadow:0 1px 4px rgba(60,40,20,.15);text-align:center}
+.lb{position:absolute;left:0;top:0;border:0;padding:2px 7px;border-radius:7px;background:rgba(255,251,244,.72);color:#3b3026;font-size:11.5px;line-height:1.25;white-space:nowrap;pointer-events:none;box-shadow:0 1px 4px rgba(60,40,20,.15);text-align:center}
 .lb small{display:block;font-size:10.5px;color:#7d6a56}
 #labels.off{display:none}
 #loading{position:fixed;inset:0;display:grid;place-items:center;font-size:17px;color:var(--mute);pointer-events:none}
@@ -178,7 +178,7 @@ summary{cursor:pointer;font-weight:500;min-height:36px}
  <button id="undo" class="pill" aria-label="되돌리기" title="되돌리기" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
 </header>
 
-<p id="tip" hidden><span>가구는 한 번 눌러 고른 뒤 끌어서 옮겨요. ‘고정’한 가구는 움직이지 않고, 오른쪽 자물쇠를 누르면 화면도 고정돼요.</span><button id="tipx">알겠어요</button></p>
+<p id="tip" hidden><span>가구를 누른 채 끌면 바로 옮겨지고, 한 번 더 누르면 크기·색을 수정할 수 있어요. 저장한 뒤에도 계속 수정돼요. ‘고정’한 가구는 ‘풀기’를 눌러야 움직여요.</span><button id="tipx">알겠어요</button></p>
 
 <div id="selbar" hidden>
  <div class="top"><div class="info"><b id="sname"></b><span id="sdim"></span><small id="sfs"></small></div><button class="x" id="sclose" aria-label="선택 해제">닫기</button></div>
@@ -545,13 +545,16 @@ const ptrs=new Set();let drag=null,down=null;
 stage.addEventListener('pointerdown',e=>{ptrs.add(e.pointerId);if(e.target!==canvas)return;
  if(ptrs.size>1){if(drag){finishDrag();}down=null;return}
  const id=pick(e);down={x:e.clientX,y:e.clientY,id};
- if(id&&id===sel){const it=byId(id);if(it.lock){down.locked=1;return}const p=floorAt(e);if(p){drag={id,pid:e.pointerId,ox:it.x-p.x,oz:it.z-p.z,moved:false,before:JSON.stringify(items)};controls.enabled=false}}
+ const it=id&&byId(id);if(!it)return;
+ if(it.lock){down.locked=1;return}
+ if(id!==sel&&it.h<4)return;
+ const p=floorAt(e);if(p){drag={id,pid:e.pointerId,ox:it.x-p.x,oz:it.z-p.z,moved:false,before:JSON.stringify(items)};controls.enabled=false}
 },true);
 addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.pid)return;if(!drag.moved&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<5)return;const p=floorAt(e);if(!p)return;const it=byId(drag.id);if(!it)return;
  let x=p.x+drag.ox,z=p.z+drag.oz;if(opt.snap){x=Math.round(x*20)/20;z=Math.round(z*20)/20}it.x=Math.min(HW(),Math.max(0,x));it.z=Math.min(HD(),Math.max(0,z));drag.moved=true;place(groups.get(it.id),it);fsI=fsItems();fsSel();needs=true});
-function finishDrag(){if(drag.moved){pushHist(drag.before);save();selText()}drag=null;controls.enabled=true}
+function finishDrag(){const d=drag;drag=null;controls.enabled=true;if(d.moved){pushHist(d.before);save();if(sel!==d.id)select(d.id);else selText()}else if(d.id!==sel)select(d.id);else openEdit(byId(d.id))}
 function up(e){ptrs.delete(e.pointerId);if(drag&&e.pointerId===drag.pid){finishDrag();down=null;return}
- if(down&&e.type==='pointerup'&&e.target===canvas){const mv=Math.hypot(e.clientX-down.x,e.clientY-down.y);if(mv<6){if(down.id&&down.id!==sel)select(down.id);else if(!down.id)select(null)}else if(down.locked)toast('고정된 가구라 움직이지 않아요. 옮기려면 ‘고정’을 풀어 주세요.')}down=null}
+ if(down&&e.type==='pointerup'&&e.target===canvas){const mv=Math.hypot(e.clientX-down.x,e.clientY-down.y);if(mv<6){if(down.id&&down.id!==sel)select(down.id);else if(down.id&&down.locked)toast('고정된 가구예요. 아래 ‘풀기’를 누르면 다시 옮기고 수정할 수 있어요.');else if(down.id&&!byId(down.id).lock)openEdit(byId(down.id));else if(!down.id){const lb=[...labelsEl.children].find(b=>{if(b.style.display==='none'||!opt.labels)return false;const r=b.getBoundingClientRect();return e.clientX>=r.left-4&&e.clientX<=r.right+4&&e.clientY>=r.top-4&&e.clientY<=r.bottom+4});if(lb&&!sel)focusRoom(LABELS[+lb.dataset.i]);else select(null)}}else if(down.locked&&Date.now()-(up.t||0)>6000){up.t=Date.now();toast('고정된 가구라 움직이지 않아요. 눌러서 고른 뒤 ‘풀기’를 누르면 옮길 수 있어요.')}}down=null}
 addEventListener('pointerup',up);addEventListener('pointercancel',up);
 
 function select(id){sel=id;const it=id&&byId(id);$('#selbar').hidden=!it;if(it)selText();if(typeof renderList==='function')renderList();if(typeof fsSel==='function'&&fsI)fsSel();updSelBox();needs=true}
@@ -584,9 +587,9 @@ swatches($('#m-sw'),'#e9dfcf');
 
 /* ---------- 수정 창 ---------- */
 let editing=null;
-function openEdit(it){editing=it.id;$('#e-name').value=it.name;$('#e-w').value=+it.w.toFixed(1);$('#e-d').value=+it.d.toFixed(1);$('#e-h').value=+it.h.toFixed(1);$('#e-e').value=Math.round(it.e);$('#e-r').value=Math.round(it.r);$('#e-shape').value=it.shape;$('#e-keep').checked=false;swatches($('#e-sw'),it.color);$('#modal').hidden=false;$('#e-w').focus()}
+function openEdit(it){if(!it||it.lock)return;openEdit.t=performance.now();editing=it.id;$('#e-name').value=it.name;$('#e-w').value=+it.w.toFixed(1);$('#e-d').value=+it.d.toFixed(1);$('#e-h').value=+it.h.toFixed(1);$('#e-e').value=Math.round(it.e);$('#e-r').value=Math.round(it.r);$('#e-shape').value=it.shape;$('#e-keep').checked=false;swatches($('#e-sw'),it.color);$('#modal').hidden=false;$('#e-w').focus()}
 $('#e-cancel').onclick=()=>{$('#modal').hidden=true};
-$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')$('#modal').hidden=true});
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&performance.now()-(openEdit.t||0)>500)$('#modal').hidden=true});
 $('#eform').addEventListener('submit',e=>{e.preventDefault();const it=byId(editing);if(!it)return;
  change(()=>Object.assign(it,clean({...it,name:$('#e-name').value,w:$('#e-w').value,d:$('#e-d').value,h:$('#e-h').value,e:$('#e-e').value,r:$('#e-r').value,shape:$('#e-shape').value,color:$('#e-sw').dataset.v})));
  if($('#e-keep').checked)addCustom(it);draw(it);select(it.id);$('#modal').hidden=true});
@@ -756,21 +759,22 @@ $('#l-unlockall').onclick=()=>{change(()=>items.forEach(i=>i.lock=false));selTex
 /* ---------- 저장 (계정 + 이 기기) ---------- */
 let DB=null,UID=null,slots=[],saving=false;const hadLocal=Array.isArray(saved.items);
 const when=ms=>new Date(ms).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'});
-function setBtn(st){const b=$('#savebtn'),t=$('#savetx');b.disabled=st==='saving';b.classList.toggle('dirty',dirty||!cur);t.textContent=st==='saving'?'저장 중…':(dirty||!cur)?'저장':'저장됨'}
+function setBtn(st){const b=$('#savebtn'),t=$('#savetx');b.disabled=st==='saving';b.classList.toggle('dirty',dirty||!cur);t.textContent=st==='saving'?'저장 중…':(dirty||!cur)?'저장':'저장됨 ✓'}
 function applyState(d){change(()=>{items=d.items.slice(0,500).map(clean)});if(+d.S>0.005&&+d.S<0.03)S=+d.S;if(Array.isArray(d.custom))custom=d.custom.slice(0,200).map(c=>({...clean(c),cat:'mine',mine:1}));
  opt.tall=!!d.tall;if([0,45,90,135,180,225,270,315].includes(+d.face))opt.face=+d.face;opt.light=num(d.light,40,140,opt.light);
  setLight();buildHouse();drawAll();select(null);renderMine();renderCat();syncSet();$('#fs-face').value=String(opt.face);fsUpdate();renderList()}
 function renderSlots(){const el=$('#slots');if(!DB){el.innerHTML='';return}
  el.innerHTML=slots.length?slots.map(x=>`<div class="slot${x.id===cur?' cur':''}"><span><b>${esc(x.name||'내 배치')}</b><small>${esc(when(+x.savedAt||0))}${x.id===cur?' · 지금 편집 중':''}</small></span><button class="ghost" data-open="${esc(x.id)}">불러오기</button><button class="ghost" data-del="${esc(x.id)}">삭제</button></div>`).join(''):'<p class="note">아직 저장한 배치가 없어요. 위쪽 ‘저장’ 버튼을 누르면 여기에 남아요.</p>'}
 function cloudNote(st){$('#cloudnote').textContent=st==='on'?'로그인한 계정에 저장돼서 휴대폰·PC 어디서 열어도 같은 배치가 나와요. 여러 버전을 이름 붙여 저장해 둘 수 있어요.':st==='slow'?'계정 저장소 연결이 늦어지고 있어요. 저장 버튼을 누르면 이 기기에는 바로 저장돼요.':'지금은 계정 저장을 쓸 수 없어서 이 기기 브라우저에만 저장돼요. 다른 기기로 옮기려면 아래 백업 코드를 쓰세요.'}
-async function put(id,body){try{await DB.collection('data/users/'+UID).doc(id).set(body)}catch(e){if(e&&e.code==='unavailable'){await new Promise(r=>setTimeout(r,600+Math.random()*600));await DB.collection('data/users/'+UID).doc(id).set(body)}else throw e}}
-async function saveNow(newName){if(saving)return;saving=true;setBtn('saving');
+const within=(pr,ms)=>Promise.race([pr,new Promise((_,no)=>setTimeout(()=>no({code:'timeout'}),ms))]);
+async function put(id,body){const w=()=>within(DB.collection('data/users/'+UID).doc(id).set(body),12000);try{await w()}catch(e){if(e&&e.code==='unavailable'){await new Promise(r=>setTimeout(r,600+Math.random()*600));await w()}else throw e}}
+async function saveNow(newName){if(saving)return;saving=true;setBtn('saving');try{
  const id=newName?'s'+Date.now().toString(36):(cur||'main'),name=newName||(slots.find(x=>x.id===id)||{}).name||'내 배치',body={name,savedAt:Date.now(),json:JSON.stringify(stateObj())};
  let where='이 기기에';
  if(DB){try{await put(id,body);where='계정에';slots=[{id,...body},...slots.filter(x=>x.id!==id)];cur=id}catch(e){where=null;toast(e&&e.code==='quota_exceeded'?'저장 공간이 가득 찼어요. 예전 배치를 지운 뒤 다시 저장해 주세요.':'계정 저장에 실패했어요. 이 기기에는 저장됐으니 잠시 뒤 다시 눌러 주세요.')}}
  else cur=cur||'local';
- if(where){dirty=false;toast(`${where} 저장했어요 · ${when(body.savedAt)}`)}
- lastAt=Date.now();writeLocal();saving=false;setBtn();renderSlots()}
+ if(where){dirty=false;toast(`${where} 저장했어요 · ${when(body.savedAt)} · 계속 수정할 수 있어요`)}
+ lastAt=Date.now();writeLocal()}finally{saving=false;setBtn();renderSlots()}}
 $('#savebtn').onclick=()=>saveNow();
 $('#sv-new').onclick=()=>{const n=$('#sv-name').value.trim();if(!n){$('#sv-name').focus();toast('새 배치의 이름을 적어 주세요.');return}if(!DB){toast('계정 저장을 쓸 수 없어 이름별 저장은 안 돼요. 위쪽 저장 버튼으로 이 기기에 저장돼요.');return}saveNow(n.slice(0,30));$('#sv-name').value=''};
 let delAsk=null;
@@ -793,8 +797,8 @@ $('#slots').addEventListener('click',async e=>{const o=e.target.closest('[data-o
 
 /* ---------- 시작 ---------- */
 $('#v3d').onclick=()=>home('3d');$('#vtop').onclick=()=>home('top');
-let tipSeen=false;try{tipSeen=!!localStorage.getItem(KEY+'-tip2')}catch(e){}
-$('#tip').hidden=tipSeen;$('#tipx').onclick=()=>{$('#tip').hidden=true;try{localStorage.setItem(KEY+'-tip2','1')}catch(e){}};
+let tipSeen=false;try{tipSeen=!!localStorage.getItem(KEY+'-tip3')}catch(e){}
+$('#tip').hidden=tipSeen;$('#tipx').onclick=()=>{$('#tip').hidden=true;try{localStorage.setItem(KEY+'-tip3','1')}catch(e){}};
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;const o=PANEL()/2;if(o)camera.setViewOffset(w,h,o,0,w,h);else camera.clearViewOffset();camera.updateProjectionMatrix();needs=true}
 new ResizeObserver(resize).observe(stage);resize();
 new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',theme);theme();
