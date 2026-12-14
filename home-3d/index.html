@@ -275,6 +275,9 @@ summary{cursor:pointer;font-weight:500;min-height:36px}
   <div id="slots"></div>
   <div class="row"><span>밝기</span><input id="s-light" type="range" min="40" max="140" step="5" aria-label="밝기" style="flex:1;max-width:220px;min-height:44px;border:0;background:none;padding:0;accent-color:var(--acc)"></div>
   <div class="row"><span>벽 높이</span><div class="seg"><button data-wall="0">낮게 1m</button><button data-wall="1">실제 2.3m</button></div></div>
+  <div class="row"><span>커튼</span><div class="seg"><button data-cur="open">모두 열기</button><button data-cur="sheer">속커튼만</button><button data-cur="closed">암막까지</button></div></div>
+  <div class="row"><span>암막 색</span><input id="s-cc" type="color" aria-label="암막커튼 색" style="width:56px;height:40px;padding:2px;border-radius:10px"></div>
+  <p class="note">침실 2·안방·거실 창에 속커튼과 암막커튼이 이중으로 달려 있어요. 현관 앞 방(침실 3)은 커튼이 없어요.</p>
   <label class="tog"><input type="checkbox" id="s-snap"> 5cm 단위로 맞춰 옮기기</label>
   <label class="tog"><input type="checkbox" id="s-lab"> 방 이름·크기 보이기</label>
 
@@ -415,7 +418,7 @@ const col=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#c8b8a0';
 const clean=o=>({id:String(o.id||uid()).slice(0,20),name:String(o.name||'가구').slice(0,40),brand:String(o.brand||'').slice(0,40),shape:SHAPES[o.shape]?o.shape:'box',w:num(o.w,5,800,100),d:num(o.d,1,800,50),h:num(o.h,1,300,80),color:col(o.color),x:num(o.x,-5,40,1),z:num(o.z,-5,40,1),r:num(o.r,-3600,3600,0),e:num(o.e,0,250,0),lock:!!o.lock});
 let custom=Array.isArray(saved.custom)?saved.custom.map(c=>({...clean(c),cat:'mine',mine:1})):[];
 let items=[],sel=null,hist=[];
-let opt={tall:!!saved.tall,snap:saved.snap!==false,labels:saved.labels!==false,face:[0,45,90,135,180,225,270,315].includes(+saved.face)?+saved.face:180,light:num(saved.light,40,140,80),vlock:!!saved.vlock};
+let opt={tall:!!saved.tall,snap:saved.snap!==false,labels:saved.labels!==false,face:[0,45,90,135,180,225,270,315].includes(+saved.face)?+saved.face:180,light:num(saved.light,40,140,80),vlock:!!saved.vlock,curtain:['open','sheer','closed'].includes(saved.curtain)?saved.curtain:'sheer',ccol:/^#[0-9a-f]{6}$/i.test(saved.ccol)?saved.ccol:'#8a7f73'};
 const stateObj=()=>({v:1,S,items,custom:custom.map(({cat,mine,...c})=>c),...opt});
 let dirty=saved.dirty!==false,cur=typeof saved.cur==='string'?saved.cur:null,lastAt=+saved.at||0;
 const writeLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify({...stateObj(),at:lastAt,dirty,cur}))}catch(e){}};
@@ -442,7 +445,7 @@ const controls=new THREE.OrbitControls(camera,canvas);
 controls.enableDamping=true;controls.dampingFactor=.12;controls.maxPolarAngle=Math.PI/2-.05;controls.minDistance=1.2;controls.maxDistance=60;controls.screenSpacePanning=false;
 const hemi=new THREE.HemisphereLight(0xffffff,0xb8a690,.5),amb=new THREE.AmbientLight(0xffffff,.06);scene.add(hemi,amb);
 const sun=new THREE.DirectionalLight(0xfff1e0,.7);sun.castShadow=true;
-function setLight(){const k=opt.light/100;hemi.intensity=.62*k;amb.intensity=.08*k;sun.intensity=.85*k;needs=true}
+function setLight(){const k=opt.light/100,c=opt.curtain;hemi.intensity=.62*k*(c==='closed'?.85:1);amb.intensity=.08*k;sun.intensity=.85*k*({open:1,sheer:.85,closed:.45}[c]||1);needs=true}
 sun.shadow.mapSize.set(innerWidth>900?2048:1024,innerWidth>900?2048:1024);sun.shadow.bias=-.0005;
 Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10,near:1,far:60});
 scene.add(sun,sun.target);
@@ -479,8 +482,25 @@ function buildHouse(){
  EXT.forEach(s=>wall(s,.2));INT.forEach(s=>wall(s,.12));
  BLOCKS.forEach(([x1,y1,x2,y2,h,c])=>{const m=new THREE.Mesh(BOX,mat(c));const hh=Math.min(h,H);m.scale.set((x2-x1)*S,hh,(y2-y1)*S);m.position.set(mx((x1+x2)/2),hh/2,mz((y1+y2)/2));m.castShadow=m.receiveShadow=true;house.add(m)});
  sun.position.set(HW()/2+6,14,HD()/2+9);sun.target.position.set(HW()/2,0,HD()/2);
- buildLabels();needs=true;
+ buildCurtains();buildLabels();needs=true;
 }
+/* ---------- 커튼: 침실 3(현관 앞 방)만 빼고 속커튼 + 암막 이중 ---------- */
+const CURTAINS=[{room:'침실 2',a:318,b:452,y:820,t:.2},{room:'거실',a:550,b:805,y:820,t:.2},{room:'안방',a:890,b:1060,y:712,t:.12}];
+const CROOMS=new Set(CURTAINS.map(c=>c.room));
+const SHEERM=new THREE.MeshStandardMaterial({color:0xfbf8f2,transparent:true,opacity:.5,roughness:1,side:THREE.DoubleSide,depthWrite:false});
+const BOM=new THREE.MeshStandardMaterial({color:new THREE.Color(opt.ccol),roughness:.95,side:THREE.DoubleSide});
+const RAILM=new THREE.MeshStandardMaterial({color:0x8d8478,roughness:.6});
+let curtG=new THREE.Group();
+function pleat(w,h,amp,wl){const k=Math.max(2,Math.round(w/wl)),g=new THREE.PlaneGeometry(w,h,k*8,1),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,amp*Math.sin((p.getX(i)/w+.5)*Math.PI*2*k));g.computeVertexNormals();return g}
+function buildCurtains(){scene.remove(curtG);curtG.traverse(o=>{if(o.geometry&&o.geometry!==BOX)o.geometry.dispose()});curtG=new THREE.Group();scene.add(curtG);
+ BOM.color.set(opt.ccol);
+ const H=opt.tall?2.3:1.0,top=Math.min(2.25,H-.005),st=opt.curtain;
+ for(const c of CURTAINS){const L=(c.b-c.a)*S,x0=mx(c.a),z=mz(c.y)-c.t/2;
+  const panel=(x1,w,off,m,closed)=>{const ms=new THREE.Mesh(pleat(w,top-.02,closed?.022:.034,closed?.13:.06),m);ms.position.set(x1+w/2,.02+(top-.02)/2,z-off);if(m===BOM)ms.castShadow=ms.receiveShadow=true;curtG.add(ms)};
+  if(st==='open'){const g=Math.max(.14,L*.08);panel(x0,g,.07,SHEERM,0);panel(x0+L-g,g,.07,SHEERM,0)}else{panel(x0,L/2,.07,SHEERM,1);panel(x0+L/2,L/2,.07,SHEERM,1)}
+  if(st==='closed'){panel(x0,L/2,.15,BOM,1);panel(x0+L/2,L/2,.15,BOM,1)}else{const g=Math.max(.2,L*.12);panel(x0,g,.15,BOM,0);panel(x0+L-g,g,.15,BOM,0)}
+  if(opt.tall)for(const off of[.07,.15]){const r=new THREE.Mesh(BOX,RAILM);r.scale.set(L+.08,.025,.025);r.position.set(x0+L/2,top+.013,z-off);curtG.add(r)}}
+ needs=true}
 
 /* ---------- 가구 모델 ---------- */
 const EDGES=new THREE.EdgesGeometry(BOX),EMAT=new THREE.LineBasicMaterial({color:0x2a1f16,transparent:true,opacity:.55}),noRay=()=>{};
@@ -625,7 +645,9 @@ new ResizeObserver(()=>document.documentElement.style.setProperty('--sh',(innerW
 
 /* ---------- 설정 ---------- */
 const msg=t=>{$('#msg').textContent=t;clearTimeout(msg.t);msg.t=setTimeout(()=>$('#msg').textContent='',4000)};
-function syncSet(){$$('[data-wall]').forEach(b=>b.classList.toggle('on',+b.dataset.wall===+opt.tall));$('#s-snap').checked=opt.snap;$('#s-lab').checked=opt.labels;$('#s-liv').value=Math.round(LIV_PX*S*100);$('#s-light').value=opt.light}
+function syncSet(){$$('[data-wall]').forEach(b=>b.classList.toggle('on',+b.dataset.wall===+opt.tall));$('#s-snap').checked=opt.snap;$('#s-lab').checked=opt.labels;$('#s-liv').value=Math.round(LIV_PX*S*100);$('#s-light').value=opt.light;$$('[data-cur]').forEach(b=>b.classList.toggle('on',b.dataset.cur===opt.curtain));$('#s-cc').value=opt.ccol}
+$$('[data-cur]').forEach(b=>b.onclick=()=>{opt.curtain=b.dataset.cur;save();syncSet();setLight();buildCurtains();toast({open:'커튼을 모두 열었어요.',sheer:'속커튼만 쳤어요. 낮에 쓰기 좋은 상태예요.',closed:'암막커튼까지 닫았어요. 밤·잠잘 때 모습이에요.'}[opt.curtain])});
+$('#s-cc').oninput=e=>{opt.ccol=e.target.value;BOM.color.set(opt.ccol);needs=true};$('#s-cc').onchange=()=>save();
 $('#s-light').oninput=e=>{opt.light=+e.target.value;setLight()};$('#s-light').onchange=()=>save();
 $$('[data-wall]').forEach(b=>b.onclick=()=>{opt.tall=b.dataset.wall==='1';save();syncSet();buildHouse()});
 $('#s-snap').onchange=e=>{opt.snap=e.target.checked;save()};
@@ -664,6 +686,10 @@ function fsPlan(){const r=[],face=dirOf(+opt.face);
  r.push(['욕실','안방 욕실','욕실 2'].includes(cr)?R('warn',`집 중심이 ${cr}에 있어요`,'집 한가운데에 물 쓰는 곳이 있으면 좋지 않다고 봐요.','욕실 문을 늘 닫고 환기를 잘 해 주세요.'):R('good',`집 중심이 ${cr}에 있어요`,'가족이 모이는 거실이 집 한가운데에 있어 기운이 고르게 퍼지는 구조로 봐요.'));
  r.push(R('good','현관 중문이 현관문과 침실 3 방문 사이를 막아줘요','현관문과 침실 3 방문이 일직선이라 원래는 주의할 자리인데, 중문이 있어서 들어온 기운이 방으로 곧장 들이치지 않아요. 중문은 이런 구조에서 풍수가 가장 먼저 권하는 보완책이에요. 실제로도 외풍·소음·냄새를 막아줘요.','중문은 되도록 닫아 두고, 유리라면 불투명 필름이나 커튼으로 시선을 한 번 더 가리면 더 좋아요.',1));
  r.push(R('good','안방 욕실 문이 침대가 아닌 드레스룸 쪽을 봐요','욕실 문이 침대를 바로 보면 물 기운과 습기가 잠자리로 온다고 해서 피하는데, 이 집은 드레스룸 쪽으로 나 있고 드레스룸 입구에 중문까지 있어 침실과 한 번 더 나뉘어요.','대신 욕실 습기가 드레스룸 옷으로 가기 쉬워요. 샤워 뒤 환풍기를 충분히 돌리고 드레스룸에 제습제를 두세요.',1));
+ r.push(R('good','침실 2·안방에 암막커튼이 있어요','침실은 음(陰)의 공간이라 어둡고 아늑해야 깊이 잔다고 봐요. 암막커튼은 밤의 바깥 불빛과 창 외풍을 막아 기운을 방 안에 머물게 하는 대표적인 보완책이에요. 실제로도 숙면과 단열에 도움이 돼요.','잘 때는 암막까지 닫고, 아침에는 열어 햇빛과 바람을 들이세요. 하루 종일 닫아 두면 기운이 고인다고 봐요.',1));
+ r.push(opt.curtain==='closed'?R('info','거실 암막커튼이 닫혀 있어요','거실은 양(陽)의 공간이라 낮에는 밝아야 집안에 활기가 돈다고 봐요.','낮에는 암막을 열고 속커튼만 쳐 두세요. 설정 → 커튼 → ‘속커튼만’.',1):R('good','거실은 속커튼이 빛을 걸러 줘요',`${face}향 거실 볕이 너무 세면 오히려 기운이 들뜬다고 봐요. 속커튼이 빛을 부드럽게 걸러 주고, 밤에는 암막이 집안 기운을 감싸 줘요. 실제로도 바닥·가구 색 바램을 줄여 줘요.`,'',1));
+ {const b3=items.some(i=>(i.shape==='bed'||i.shape==='bunk')&&roomAt(i.x,i.z)==='침실 3');
+ r.push(R(b3?'warn':'info','침실 3(현관 앞 방) 창에는 커튼이 없어요',b3?'침대가 있는 방인데 창이 그대로 열려 있어요. 아침 해와 바깥 불빛이 바로 들어와 잠이 얕아지기 쉽고, 풍수에서도 잠자리는 가려져 있어야 기운이 안정된다고 봐요.':'잠을 자지 않는 공부방·작업방이라면 밝은 창이 오히려 좋아요.',b3?'암막 블라인드나 롤스크린 하나만 달아도 충분히 보완돼요. 다른 방처럼 이중 커튼을 달아도 좋아요.':'나중에 침실로 쓰면 암막 블라인드를 달아 주세요.',1))}
  r.push(R('good','현관에서 거실 창이 바로 보이지 않아요','현관문과 거실 창이 일직선이면 들어온 기운이 그대로 빠져나간다고 하는데, 이 집은 현관이 옆으로 비켜 있어요.'));
  r.push(R('good','현관 정면에 욕실이 없어요','욕실 문이 복도 옆으로 나 있어 현관에서 정면으로 보이지 않아요.','현관과 가까우니 욕실 문은 닫아 두세요.'));
  r.push(R('good','안방이 집 안쪽 깊은 곳에 있어요','현관에서 가장 먼 곳에 안방이 있어 조용하고 안정적인 자리로 봐요. 드레스룸과 욕실이 딸려 있어요.','',1));
@@ -677,6 +703,7 @@ function fsItems(){const r=[],mirrors=items.filter(i=>i.shape==='mirror'),door0=
   if(it.shape==='bed'||it.shape==='bunk'){
    const hb=toW(it,0,-d/2),nw=nearWall(hb.x,hb.z);
    if(nw.d<.26&&nw.k==='wall')r.push(R('good',`${nm}: 머리 쪽이 벽에 붙어 있어요`,'든든한 벽을 등지고 자면 안정감이 생긴다고 봐요.','',0,it.id));
+   else if(nw.d<.26&&CROOMS.has(room))r.push(R('info',`${nm}: 머리가 창 쪽이지만 이중 커튼이 있어요`,'창 아래 머리는 바람과 빛 때문에 피하라고 하지만, 암막커튼이 그 역할을 막아 줘서 이미 보완돼 있어요.','잘 때는 암막까지 꼭 닫아 주세요. 겨울엔 창과 침대 사이를 한 뼘 띄우면 외풍·결로를 더 줄여요.',1,it.id));
    else if(nw.d<.26)r.push(R('warn',`${nm}: 머리가 창문 아래예요`,'창 아래는 바람과 빛이 들어 잠이 얕아진다고 봐요. 실제로도 외풍과 결로가 생기기 쉬워요.','창이 없는 벽으로 머리를 옮기거나, 두꺼운 커튼을 쳐 주세요.',1,it.id));
    else r.push(R('warn',`${nm}: 머리 쪽이 벽에서 떨어져 있어요`,'머리 뒤가 비어 있으면 불안정하다고 봐요.','침대 머리를 벽에 붙여 주세요.',0,it.id));
    let hit=0;for(const dr of DOORS.filter(x=>x.room===room)){const l=toL(it,mx(dr.x),mz(dr.y));if(Math.abs(l.x)<w/2+.15&&l.z>d/2){hit=1;r.push(R('warn',`${nm}: 발끝이 ${dr.n} 쪽이에요`,'누웠을 때 발이 문을 똑바로 향하는 자리를 ‘관 자리’라고 해서 피해요.','문과 대각선이 되게 옮기세요. 누워서 문이 보이되 일직선은 아닌 자리가 좋아요.',0,it.id))}
@@ -690,6 +717,7 @@ function fsItems(){const r=[],mirrors=items.filter(i=>i.shape==='mirror'),door0=
   }
   if(it.shape==='sofa'||it.shape==='lsofa'){const bp=toW(it,0,-d/2),nw=nearWall(bp.x,bp.z);
    if(nw.d<.32&&nw.k==='wall')r.push(R('good',`${nm}: 등을 벽에 기대고 있어요`,'소파 등 뒤가 든든하면 집안이 안정된다고 봐요.','',0,it.id));
+   else if(nw.d<.32&&CROOMS.has(room))r.push(R('info',`${nm}: 등 뒤가 창이지만 커튼이 받쳐 줘요`,'등 뒤가 트이면 기운이 샌다고 하는데, 이중 커튼이 뒤를 감싸 줘서 한결 나아요.','소파와 커튼 사이를 20cm쯤 띄워 커튼이 자연스럽게 열리고 닫히게 해 주세요.',0,it.id));
    else if(nw.d<.32)r.push(R('warn',`${nm}: 등 뒤가 창문이에요`,'등 뒤가 트여 있으면 기운이 새 나간다고 봐요.','벽 쪽으로 옮기거나 소파 뒤에 낮은 장을 두세요.',0,it.id));
    else r.push(R('warn',`${nm}: 등 뒤가 비어 있어요`,'등 뒤로 사람이 지나다니면 편히 쉬기 어렵다고 봐요.','벽에 붙이거나, 뒤에 낮은 콘솔·수납장을 두세요.',1,it.id))}
   if(it.shape==='desk'){const P=toW(it,0,d/2+.35),fx=it.x-P.x,fz=it.z-P.z,fl=Math.hypot(fx,fz)||1;let worst=null;
@@ -761,7 +789,7 @@ let DB=null,UID=null,slots=[],saving=false;const hadLocal=Array.isArray(saved.it
 const when=ms=>new Date(ms).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'});
 function setBtn(st){const b=$('#savebtn'),t=$('#savetx');b.disabled=st==='saving';b.classList.toggle('dirty',dirty||!cur);t.textContent=st==='saving'?'저장 중…':(dirty||!cur)?'저장':'저장됨 ✓'}
 function applyState(d){change(()=>{items=d.items.slice(0,500).map(clean)});if(+d.S>0.005&&+d.S<0.03)S=+d.S;if(Array.isArray(d.custom))custom=d.custom.slice(0,200).map(c=>({...clean(c),cat:'mine',mine:1}));
- opt.tall=!!d.tall;if([0,45,90,135,180,225,270,315].includes(+d.face))opt.face=+d.face;opt.light=num(d.light,40,140,opt.light);
+ opt.tall=!!d.tall;if(['open','sheer','closed'].includes(d.curtain))opt.curtain=d.curtain;if(/^#[0-9a-f]{6}$/i.test(d.ccol))opt.ccol=d.ccol;if([0,45,90,135,180,225,270,315].includes(+d.face))opt.face=+d.face;opt.light=num(d.light,40,140,opt.light);
  setLight();buildHouse();drawAll();select(null);renderMine();renderCat();syncSet();$('#fs-face').value=String(opt.face);fsUpdate();renderList()}
 function renderSlots(){const el=$('#slots');if(!DB){el.innerHTML='';return}
  el.innerHTML=slots.length?slots.map(x=>`<div class="slot${x.id===cur?' cur':''}"><span><b>${esc(x.name||'내 배치')}</b><small>${esc(when(+x.savedAt||0))}${x.id===cur?' · 지금 편집 중':''}</small></span><button class="ghost" data-open="${esc(x.id)}">불러오기</button><button class="ghost" data-del="${esc(x.id)}">삭제</button></div>`).join(''):'<p class="note">아직 저장한 배치가 없어요. 위쪽 ‘저장’ 버튼을 누르면 여기에 남아요.</p>'}
