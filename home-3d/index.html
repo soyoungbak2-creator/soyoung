@@ -27,9 +27,18 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 #loading{position:fixed;inset:0;display:grid;place-items:center;font-size:17px;color:var(--mute);pointer-events:none}
 header{position:fixed;top:0;left:0;right:0;display:flex;gap:8px;align-items:center;padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 10px) 0 calc(env(safe-area-inset-left) + 10px);pointer-events:none}
 header>*{pointer-events:auto}
+@media(max-width:560px){header h1{display:none}}
+.savebtn{display:flex;align-items:center;gap:6px;height:44px;border:0;border-radius:14px;padding:0 14px;font-size:15px;font-weight:700;background:var(--panel);color:var(--ink);box-shadow:0 2px 12px rgba(40,25,10,.12);white-space:nowrap}
+.savebtn svg{width:18px;height:18px}
+.savebtn.dirty{background:var(--acc);color:#fff}
+.savebtn:disabled{opacity:.7}
+.slot{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);padding:6px 0}
+.slot span{flex:1;font-size:14px;line-height:1.35}.slot small{display:block;color:var(--mute);font-size:12.5px}
+.slot.cur b{color:var(--acc)}
+.slot .ghost{min-height:40px;padding:0 10px;font-size:13px}
 h1{margin:0;font-size:16px;font-weight:700;background:var(--panel);padding:0 14px;height:44px;display:flex;align-items:center;border-radius:14px;box-shadow:0 2px 12px rgba(40,25,10,.12);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .seg{display:flex;background:var(--panel);border-radius:14px;padding:3px;gap:2px;box-shadow:0 2px 12px rgba(40,25,10,.12)}
-.seg button{border:0;background:transparent;border-radius:11px;padding:0 12px;min-height:38px;font-size:14px;color:var(--mute);font-weight:500}
+.seg button{white-space:nowrap;border:0;background:transparent;border-radius:11px;padding:0 12px;min-height:38px;font-size:14px;color:var(--mute);font-weight:500}
 .seg button.on{background:var(--ink);color:var(--bg)}
 header .seg{margin-left:auto}
 .pill{border:0;background:var(--panel);border-radius:14px;width:44px;height:44px;box-shadow:0 2px 12px rgba(40,25,10,.12);display:grid;place-items:center}
@@ -164,6 +173,7 @@ summary{cursor:pointer;font-weight:500;min-height:36px}
 
 <header>
  <h1>우리집 3D 인테리어</h1>
+ <button id="savebtn" class="savebtn dirty" title="저장 (Ctrl+S)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l4 4v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 1-2z"/><path d="M8 3v5h7V3"/><rect x="7" y="13" width="10" height="6" rx="1"/></svg><span id="savetx">저장</span></button>
  <div class="seg" role="group" aria-label="보기 방향"><button id="v3d" class="on">3D</button><button id="vtop">위에서</button></div>
  <button id="undo" class="pill" aria-label="되돌리기" title="되돌리기" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
 </header>
@@ -259,6 +269,10 @@ summary{cursor:pointer;font-weight:500;min-height:36px}
  </div>
 
  <div class="body" id="p-set" hidden>
+  <h3 style="margin-top:4px">저장한 배치</h3>
+  <p class="note" id="cloudnote" style="margin-top:0">계정 저장소에 연결하는 중이에요…</p>
+  <div class="inline"><input id="sv-name" maxlength="30" placeholder="새 이름 (예: 소파 창가 버전)" aria-label="새 배치 이름"><button class="ghost" id="sv-new">새로 저장</button></div>
+  <div id="slots"></div>
   <div class="row"><span>밝기</span><input id="s-light" type="range" min="40" max="140" step="5" aria-label="밝기" style="flex:1;max-width:220px;min-height:44px;border:0;background:none;padding:0;accent-color:var(--acc)"></div>
   <div class="row"><span>벽 높이</span><div class="seg"><button data-wall="0">낮게 1m</button><button data-wall="1">실제 2.3m</button></div></div>
   <label class="tog"><input type="checkbox" id="s-snap"> 5cm 단위로 맞춰 옮기기</label>
@@ -268,8 +282,8 @@ summary{cursor:pointer;font-weight:500;min-height:36px}
   <p class="note" style="margin-top:0">도면 사진에 치수가 없어서 집 크기를 추정했어요. 줄자로 잰 거실 가로 폭(소파 벽 ↔ TV 벽)을 넣으면 집 전체가 그 비율로 맞춰져요.</p>
   <div class="inline"><input id="s-liv" type="number" inputmode="decimal" min="250" max="700" aria-label="거실 가로 폭 cm"><button class="ghost" id="s-livgo">적용</button></div>
 
-  <h3>저장·백업</h3>
-  <p class="note" style="margin-top:0">배치는 이 기기 브라우저에 자동 저장돼요. 다른 기기로 옮기거나 따로 보관하려면 백업 코드를 복사해 두세요.</p>
+  <h3>백업 코드</h3>
+  <p class="note" style="margin-top:0">로그인 없이 다른 기기로 옮기거나 따로 보관하려면 백업 코드를 복사해 두세요.</p>
   <div class="btns"><button class="ghost" id="s-copy">백업 코드 복사</button></div>
   <textarea id="s-in" placeholder="복사해 둔 백업 코드를 여기에 붙여 넣기" aria-label="백업 코드 붙여넣기"></textarea>
   <div class="btns"><button class="ghost" id="s-load">불러오기</button></div>
@@ -402,7 +416,10 @@ const clean=o=>({id:String(o.id||uid()).slice(0,20),name:String(o.name||'가구'
 let custom=Array.isArray(saved.custom)?saved.custom.map(c=>({...clean(c),cat:'mine',mine:1})):[];
 let items=[],sel=null,hist=[];
 let opt={tall:!!saved.tall,snap:saved.snap!==false,labels:saved.labels!==false,face:[0,45,90,135,180,225,270,315].includes(+saved.face)?+saved.face:180,light:num(saved.light,40,140,80),vlock:!!saved.vlock};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({v:1,S,items,custom:custom.map(({cat,mine,...c})=>c),...opt}))}catch(e){}if(typeof fsUpdate==='function')fsUpdate();if(typeof renderList==='function')renderList()};
+const stateObj=()=>({v:1,S,items,custom:custom.map(({cat,mine,...c})=>c),...opt});
+let dirty=saved.dirty!==false,cur=typeof saved.cur==='string'?saved.cur:null,lastAt=+saved.at||0;
+const writeLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify({...stateObj(),at:lastAt,dirty,cur}))}catch(e){}};
+const save=()=>{dirty=true;lastAt=Date.now();writeLocal();if(typeof fsUpdate==='function')fsUpdate();if(typeof renderList==='function')renderList();if(typeof setBtn==='function')setBtn()};
 const byId=id=>items.find(i=>i.id===id);
 const findCat=n=>CAT.find(c=>c.name===n);
 function sample(){
@@ -552,7 +569,7 @@ $('#selbar').addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.
  if(a==='lock'){change(()=>{it.lock=!it.lock});selText();toast(it.lock?'고정했어요. 이제 눌러도 움직이지 않아요.':'고정을 풀었어요. 끌어서 옮길 수 있어요.')}
  updSelBox();needs=true});
 $('#sclose').onclick=()=>select(null);
-addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||!$('#modal').hidden)return;
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&(e.key==='s'||e.key==='S')){e.preventDefault();saveNow();return}if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||!$('#modal').hidden)return;
  if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();$('#undo').click();return}
  if(!sel)return;const m={Delete:'del',Backspace:'del',r:'rot',R:'rot'}[e.key];if(m){e.preventDefault();$(`#selbar [data-a=${m}]`).click();return}
  const st=e.shiftKey?.01:.05,dx={ArrowLeft:-st,ArrowRight:st}[e.key]||0,dz={ArrowUp:-st,ArrowDown:st}[e.key]||0;if(dx||dz){e.preventDefault();const it=byId(sel);if(it.lock)return;change(()=>{it.x+=dx;it.z+=dz});place(groups.get(sel),it);updSelBox();needs=true}});
@@ -613,7 +630,7 @@ $('#s-lab').onchange=e=>{opt.labels=e.target.checked;save();labelsEl.classList.t
 $('#s-livgo').onclick=()=>{const v=+$('#s-liv').value;if(!(v>=250&&v<=700)){msg('250~700cm 사이로 넣어 주세요.');return}const ns=v/100/LIV_PX,k=ns/S;change(()=>items.forEach(i=>{i.x*=k;i.z*=k}));S=ns;save();buildHouse();drawAll();select(sel);home();syncSet();msg(`집 크기를 거실 폭 ${v}cm 기준으로 맞췄어요.`)};
 $('#s-copy').onclick=async()=>{const code=JSON.stringify({v:1,S,items,custom:custom.map(({cat,mine,...c})=>c),...opt});try{await navigator.clipboard.writeText(code);msg('백업 코드를 복사했어요. 메모장이나 카톡 나와의 채팅에 붙여 두세요.')}catch(e){$('#s-in').value=code;$('#s-in').select();msg('자동 복사가 막혀서 아래 칸에 코드를 넣어 뒀어요. 길게 눌러 복사하세요.')}};
 $('#s-load').onclick=()=>{let d;try{d=JSON.parse($('#s-in').value)}catch(e){msg('코드를 읽지 못했어요. 전체를 빠짐없이 붙여 넣었는지 확인해 주세요.');return}if(!d||!Array.isArray(d.items)){msg('백업 코드 형식이 아니에요.');return}
- change(()=>{items=d.items.slice(0,500).map(clean)});if(+d.S>0.005&&+d.S<0.03)S=+d.S;if(Array.isArray(d.custom))custom=d.custom.slice(0,200).map(c=>({...clean(c),cat:'mine',mine:1}));opt.tall=!!d.tall;save();buildHouse();drawAll();select(null);renderMine();renderCat();syncSet();msg(`가구 ${items.length}개를 불러왔어요.`)};
+ applyState(d);save();msg(`가구 ${items.length}개를 불러왔어요.`)};
 $('#s-sample').onclick=()=>{change(()=>{items=sample()});drawAll();select(null);msg('샘플 배치로 되돌렸어요. 되돌리기(↶)로 취소할 수 있어요.')};
 let clr=0;$('#s-clear').onclick=e=>{if(Date.now()-clr>3000){clr=Date.now();e.target.textContent='한 번 더 누르면 모두 치워요';setTimeout(()=>e.target.textContent='가구 모두 치우기',3000);return}clr=0;e.target.textContent='가구 모두 치우기';change(()=>{items=[]});drawAll();select(null);msg('모두 치웠어요. 되돌리기(↶)로 취소할 수 있어요.')};
 
@@ -736,6 +753,44 @@ $('#plist').addEventListener('click',e=>{const g=e.target.closest('[data-go]'),k
 $('#l-lockall').onclick=()=>{change(()=>items.forEach(i=>i.lock=true));selText();updSelBox();toast(`가구 ${items.length}개를 모두 고정했어요.`)};
 $('#l-unlockall').onclick=()=>{change(()=>items.forEach(i=>i.lock=false));selText();updSelBox();toast('모든 가구의 고정을 풀었어요.')};
 
+/* ---------- 저장 (계정 + 이 기기) ---------- */
+let DB=null,UID=null,slots=[],saving=false;const hadLocal=Array.isArray(saved.items);
+const when=ms=>new Date(ms).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'});
+function setBtn(st){const b=$('#savebtn'),t=$('#savetx');b.disabled=st==='saving';b.classList.toggle('dirty',dirty||!cur);t.textContent=st==='saving'?'저장 중…':(dirty||!cur)?'저장':'저장됨'}
+function applyState(d){change(()=>{items=d.items.slice(0,500).map(clean)});if(+d.S>0.005&&+d.S<0.03)S=+d.S;if(Array.isArray(d.custom))custom=d.custom.slice(0,200).map(c=>({...clean(c),cat:'mine',mine:1}));
+ opt.tall=!!d.tall;if([0,45,90,135,180,225,270,315].includes(+d.face))opt.face=+d.face;opt.light=num(d.light,40,140,opt.light);
+ setLight();buildHouse();drawAll();select(null);renderMine();renderCat();syncSet();$('#fs-face').value=String(opt.face);fsUpdate();renderList()}
+function renderSlots(){const el=$('#slots');if(!DB){el.innerHTML='';return}
+ el.innerHTML=slots.length?slots.map(x=>`<div class="slot${x.id===cur?' cur':''}"><span><b>${esc(x.name||'내 배치')}</b><small>${esc(when(+x.savedAt||0))}${x.id===cur?' · 지금 편집 중':''}</small></span><button class="ghost" data-open="${esc(x.id)}">불러오기</button><button class="ghost" data-del="${esc(x.id)}">삭제</button></div>`).join(''):'<p class="note">아직 저장한 배치가 없어요. 위쪽 ‘저장’ 버튼을 누르면 여기에 남아요.</p>'}
+function cloudNote(st){$('#cloudnote').textContent=st==='on'?'로그인한 계정에 저장돼서 휴대폰·PC 어디서 열어도 같은 배치가 나와요. 여러 버전을 이름 붙여 저장해 둘 수 있어요.':st==='slow'?'계정 저장소 연결이 늦어지고 있어요. 저장 버튼을 누르면 이 기기에는 바로 저장돼요.':'지금은 계정 저장을 쓸 수 없어서 이 기기 브라우저에만 저장돼요. 다른 기기로 옮기려면 아래 백업 코드를 쓰세요.'}
+async function put(id,body){try{await DB.collection('data/users/'+UID).doc(id).set(body)}catch(e){if(e&&e.code==='unavailable'){await new Promise(r=>setTimeout(r,600+Math.random()*600));await DB.collection('data/users/'+UID).doc(id).set(body)}else throw e}}
+async function saveNow(newName){if(saving)return;saving=true;setBtn('saving');
+ const id=newName?'s'+Date.now().toString(36):(cur||'main'),name=newName||(slots.find(x=>x.id===id)||{}).name||'내 배치',body={name,savedAt:Date.now(),json:JSON.stringify(stateObj())};
+ let where='이 기기에';
+ if(DB){try{await put(id,body);where='계정에';slots=[{id,...body},...slots.filter(x=>x.id!==id)];cur=id}catch(e){where=null;toast(e&&e.code==='quota_exceeded'?'저장 공간이 가득 찼어요. 예전 배치를 지운 뒤 다시 저장해 주세요.':'계정 저장에 실패했어요. 이 기기에는 저장됐으니 잠시 뒤 다시 눌러 주세요.')}}
+ else cur=cur||'local';
+ if(where){dirty=false;toast(`${where} 저장했어요 · ${when(body.savedAt)}`)}
+ lastAt=Date.now();writeLocal();saving=false;setBtn();renderSlots()}
+$('#savebtn').onclick=()=>saveNow();
+$('#sv-new').onclick=()=>{const n=$('#sv-name').value.trim();if(!n){$('#sv-name').focus();toast('새 배치의 이름을 적어 주세요.');return}if(!DB){toast('계정 저장을 쓸 수 없어 이름별 저장은 안 돼요. 위쪽 저장 버튼으로 이 기기에 저장돼요.');return}saveNow(n.slice(0,30));$('#sv-name').value=''};
+let delAsk=null;
+$('#slots').addEventListener('click',async e=>{const o=e.target.closest('[data-open]'),d=e.target.closest('[data-del]');
+ if(o){const x=slots.find(s=>s.id===o.dataset.open);if(!x)return;let st;try{st=JSON.parse(x.json)}catch(err){toast('이 배치를 읽지 못했어요.');return}if(!st||!Array.isArray(st.items)){toast('이 배치를 읽지 못했어요.');return}
+  applyState(st);cur=x.id;dirty=false;lastAt=Date.now();writeLocal();setBtn();renderSlots();toast(`저장한 배치(${x.name||'내 배치'})를 불러왔어요. 되돌리기(↶)로 취소할 수 있어요.`)}
+ if(d){const id=d.dataset.del;if(delAsk!==id){delAsk=id;d.textContent='한 번 더';setTimeout(()=>{if(delAsk===id){delAsk=null;renderSlots()}},3000);return}
+  delAsk=null;try{await DB.collection('data/users/'+UID).doc(id).delete();slots=slots.filter(x=>x.id!==id);if(cur===id){cur=null;dirty=true;writeLocal();setBtn()}renderSlots();toast('저장한 배치를 지웠어요.')}catch(err){toast('지우지 못했어요. 잠시 뒤 다시 해 주세요.')}}});
+(async()=>{let tm=setTimeout(()=>cloudNote('slow'),10000);
+ try{const use=window.claude&&window.claude.use;if(!use){clearTimeout(tm);cloudNote('off');return}
+  const db=await window.claude.use('db'),u=await window.claude.use('user'),id=u&&await u.id();
+  if(!db||!id){clearTimeout(tm);cloudNote('off');return}DB=db;UID=id;
+  const snap=await db.collection('data/users/'+id).orderBy('savedAt','desc').limit(50).get();clearTimeout(tm);
+  slots=snap.docs.filter(x=>x.exists).map(x=>({id:x.id,...x.data()}));cloudNote('on');
+  const top=slots[0];
+  if(top&&!snap.metadata.fromCache&&(!hadLocal||(+top.savedAt||0)>lastAt)){let st=null;try{st=JSON.parse(top.json)}catch(e){}
+   if(st&&Array.isArray(st.items)){applyState(st);hist=[];$('#undo').disabled=true;cur=top.id;dirty=false;lastAt=Date.now();writeLocal();toast(`저장해 둔 배치(${top.name||'내 배치'})를 불러왔어요.`)}}
+  else if(top&&!cur&&!dirty)cur=top.id;
+  setBtn();renderSlots()}catch(e){clearTimeout(tm);cloudNote('off')}})();
+
 /* ---------- 시작 ---------- */
 $('#v3d').onclick=()=>home('3d');$('#vtop').onclick=()=>home('top');
 let tipSeen=false;try{tipSeen=!!localStorage.getItem(KEY+'-tip2')}catch(e){}
@@ -744,7 +799,7 @@ function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSiz
 new ResizeObserver(resize).observe(stage);resize();
 new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',theme);theme();
 controls.addEventListener('change',()=>needs=true);
-setLight();setVLock(opt.vlock);buildHouse();drawAll();renderCat();renderMine();syncSet();fsUpdate();renderList();
+setLight();setVLock(opt.vlock);setBtn();buildHouse();drawAll();renderCat();renderMine();syncSet();fsUpdate();renderList();
 {const c=new THREE.Vector3(HW()/2,0,HD()/2),dist=fitDist(HW(),HD());const k=PANEL()?1.12:.92;camera.position.set(c.x,dist*.79*k,c.z+dist*.61*k);controls.target.copy(c).add(new THREE.Vector3(0,0,1.4))}
 $('#loading').remove();
 function loop(now){requestAnimationFrame(loop);
